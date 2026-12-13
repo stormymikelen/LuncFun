@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lunc Fun Smiley Run</title>
 <meta name="claude:search" content="A 2D platformer where a yellow smiley runs through eight worlds (forest, desert, ocean, flames, ice, neon city, castle, moon) collecting LUNC coins, riding moving platforms, grabbing power-ups and stomping a boss at the end of each world before taking the rocket to the Moon. Story and endless modes, auto-play, Telegram leaderboard, touch and keyboard controls. Lunc Fun / Terra Classic community theme, retro Mario-style.">
@@ -33,7 +34,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hud{position:absolute;top:8px;left:8px;right:60px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
 .pill{background:#0b1442d9;border:2px solid #ffd23f66;border-radius:99px;padding:2px 11px;font-weight:800;font-size:14px;white-space:nowrap}
 .pill b{color:var(--gold)}
-.xpbar{display:inline-block;width:46px;height:7px;border-radius:4px;background:#ffffff26;margin-left:6px;vertical-align:middle;overflow:hidden}
+.xpbar{display:inline-block;width:64px;height:9px;border-radius:4px;background:#ffffff26;margin-left:6px;vertical-align:middle;overflow:hidden}
 .xpbar i{display:block;height:100%;width:0;background:#4fd66a;transition:width .2s}
 .pick{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;background:#070d30d9;text-align:center;overflow:auto}
 .pick[hidden]{display:none}
@@ -77,7 +78,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <span class="pill"><b id="hCoin">0</b> LUNC</span>
     <span class="pill">Burned <b id="hBurn">0</b></span>
     <span class="pill">Lives <b id="hLife">3</b></span>
-    <span class="pill">Lv <b id="hXp">1</b><i class="xpbar"><i id="xpFill"></i></i></span>
+    <span class="pill">XP Lv <b id="hXp">1</b><i class="xpbar"><i id="xpFill"></i></i></span>
     <span class="pill" id="hSk" hidden></span>
     <span class="pill" id="hPow" hidden></span>
   </div>
@@ -117,7 +118,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   </div>
   <div><button class="skill" id="skBtn" data-k="s" aria-label="Use skill" hidden>Skill</button><button class="jump" data-k="j" aria-label="Jump">Jump</button></div>
 </div>
-<p class="help">Keyboard: arrows or A/D to move, Space or W to jump. Hold jump to jump higher, tap it again to swim in the ocean, hold it to fly with the rocket power-up. Stomp each boss to unlock its rocket. Spiky bears can't be stomped: jump over them or zap them with Laser Eyes. Auto button or P: the smiley plays by itself (no leaderboard). Music button or M: music on or off. Earn XP from coins, enemies and bosses: each level lets you pick 1 of 3 skills (key 1, 2 or 3). Use an active skill with the Skill button, E or Shift.</p>
+<p class="help">Keyboard: arrows or A/D to move, Space or W to jump. Hold jump to jump higher, tap it again to swim in the ocean, hold it to fly with the rocket power-up. Stomp each boss to unlock its rocket. Spiky bears can't be stomped: jump over them or zap them with Laser Eyes. Auto button or P: the smiley plays by itself (no leaderboard). Music button or M: music on or off. Pick a starting skill, then earn XP from coins, enemies and bosses: each level lets you pick 1 of 3 skills (key 1, 2 or 3). Use an active skill with the Skill button, E or Shift.</p>
 
 <style>
 .lb{margin-top:22px;background:var(--panel);border-radius:18px;padding:16px clamp(14px,3vw,24px);border:2px solid #ffd23f44}
@@ -335,10 +336,11 @@ const SKILLS=[
   {id:'fire',name:'Fireball',tag:'Active',max:3,cd:120,desc:'Throw a bouncing fireball that also hurts bosses. 2 s cooldown.'}
 ];
 const SKD=Object.fromEntries(SKILLS.map(k=>[k.id,k]));
-let SK={},xp=0,xpLvl=1,pendingLv=0,picks=null,pickT=0,greedAcc=0;
-function resetRun(){SK={act:null,actLvl:0};xp=0;xpLvl=1;pendingLv=0;greedAcc=0;xpHud();skHud()}
-const xpNeed=()=>20+xpLvl*15;
-function addXP(n){xp+=n;while(xp>=xpNeed()){xp-=xpNeed();xpLvl++;pendingLv++}xpHud()}
+let SK={},xp=0,xpLvl=1,pendingLv=0,picks=null,pickT=0,greedAcc=0,starter=false;
+function resetRun(){SK={act:null,actLvl:0};xp=0;xpLvl=1;pendingLv=0;greedAcc=0;starter=false;xpHud();skHud()}
+function starterPick(){pendingLv=1;starter=true}
+const xpNeed=()=>10+xpLvl*8;
+function addXP(n){xp+=n;let up=false;while(xp>=xpNeed()){xp-=xpNeed();xpLvl++;pendingLv++;up=true}if(up&&P){banner=70;bannerTxt='LEVEL UP!';spark(P.x+13,P.y,'#4fd66a',20)}xpHud()}
 function xpHud(){$('hXp').textContent=xpLvl;$('xpFill').style.width=Math.min(100,xp/xpNeed()*100)+'%'}
 function skLvl(id){return SKD[id].tag==='Active'?(SK.act===id?SK.actLvl:0):(SK[id]||0)}
 function coinGain(){let g=P&&P.x2>0?2:1;if(SK.greed){greedAcc+=.5*SK.greed;while(greedAcc>=1){greedAcc--;g++}}return g}
@@ -362,7 +364,7 @@ function openPick(){
     const ds=document.createElement('span');ds.textContent=k.desc;
     b.append(tg,nm,ds);b.addEventListener('click',()=>choose(i));box.append(b);
   });
-  $('pickT').textContent='Level '+xpLvl+'! Pick a skill';
+  $('pickT').textContent=starter?'Pick your starting skill':'Level '+xpLvl+'! Pick a skill';starter=false;
   $('pick').hidden=false;beep(660,.1,'triangle',.06);beep(880,.14,'triangle',.06);
   if(!auto)box.firstChild&&box.firstChild.focus();
 }
@@ -373,7 +375,7 @@ function choose(i){
   else{SK[k.id]=(SK[k.id]||0)+1;if(k.id==='armor')P.armor=(P.armor||0)+1}
   picks=null;$('pick').hidden=true;state='play';say(P.x+13,P.y-14,k.name.toUpperCase()+'!','#4fd66a');beep(1047,.15,'triangle',.06);skHud();
 }
-const AIPREF=['armor','jump','slayer','wings','speed','fire','wave','luck','greed','magnet','vamp','bubble','dash'];
+const AIPREF=['armor','jump','slayer','wings','fire','wave','luck','greed','magnet','vamp','bubble','speed','dash'];
 function aiSkill(){
   if(!SK.act||P.cd>0)return false;
   const A=SK.act,bf=boss&&boss.awake&&!boss.dead;
@@ -405,9 +407,9 @@ function loadLevel(n){
 function startEndless(){
   mode='endless';lives=1;coins=0;burned=0;dist=0;autoUsed=auto;resetRun();
   G=makeGen((Date.now()%1e6)|0);for(;G.x<10;G.x++)gr(G,G.x);setWorld(0);boss=null;rocket=null;
-  genEndless(0);begin();banner=150;bannerTxt='Endless run: '+WORLDS[0].name;
+  genEndless(0);begin();banner=150;bannerTxt='Endless run: '+WORLDS[0].name;starterPick();
 }
-function newGame(){mode='story';lives=3;coins=0;burned=0;autoUsed=auto;resetRun();loadLevel(1)}
+function newGame(){mode='story';lives=3;coins=0;burned=0;autoUsed=auto;resetRun();loadLevel(1);starterPick()}
 
 // ---------- collisions
 const solid=c=>c==='#'||c==='='||c==='?'||c==='!'||c==='b';
@@ -431,7 +433,7 @@ const POW={J:{name:'ROCKET',t:300,c:'#ff8a3d',k:'jet'},S:{name:'SHIELD',t:480,c:
 const ITEMS='JSMWLRX',BOXES='JSMWLRXJSMWLRU';
 function bump(tx,ty){
   if(G.g[ty][tx]==='!'){G.g[ty][tx]='b';const k=BOXES[(tx*7+lvlN*3)%BOXES.length];if(tile(tx,ty-1)===' ')G.g[ty-1][tx]=k;spark(tx*T+16,ty*T-4,'#ff5d8f',10);beep(660,.08,'triangle');beep(990,.12,'triangle');return}
-  G.g[ty][tx]='b';const cv=coinGain();coins+=cv;addXP(2);spark(tx*T+16,ty*T-6,'#ffd23f',10);say(tx*T+16,ty*T-8,cv>1?'+2 000':'+1 000','#ffd23f');beep(990,.1);beep(1320,.12);hud();
+  G.g[ty][tx]='b';const cv=coinGain();coins+=cv;addXP(4);spark(tx*T+16,ty*T-6,'#ffd23f',10);say(tx*T+16,ty*T-8,cv>1?'+2 000':'+1 000','#ffd23f');beep(990,.1);beep(1320,.12);hud();
 }
 function spikeHit(p){
   const l=Math.floor(p.x/T),r=Math.floor((p.x+p.w)/T),tp=Math.floor(p.y/T),bt=Math.floor((p.y+p.h)/T);
@@ -442,15 +444,15 @@ function collect(){
   const l=Math.floor(P.x/T),r=Math.floor((P.x+P.w)/T),tp=Math.floor(P.y/T),bt=Math.floor((P.y+P.h)/T);
   for(let ty=Math.max(0,tp);ty<=Math.min(ROWS-1,bt);ty++)for(let tx=l;tx<=r;tx++){
     const c=tile(tx,ty);
-    if(c==='o'){G.g[ty][tx]=' ';coins+=coinGain();addXP(1);spark(tx*T+16,ty*T+16,'#ffd23f',6);beep(880,.06);hud()}
-    else if(POW[c]){G.g[ty][tx]=' ';const pw=POW[c];addXP(3);if(c==='U'){lives++;hud()}else P[pw.k]=Math.round(pw.t*(1+.4*(SK.luck||0)));
+    if(c==='o'){G.g[ty][tx]=' ';coins+=coinGain();addXP(2);spark(tx*T+16,ty*T+16,'#ffd23f',6);beep(880,.06);hud()}
+    else if(POW[c]){G.g[ty][tx]=' ';const pw=POW[c];addXP(5);if(c==='U'){lives++;hud()}else P[pw.k]=Math.round(pw.t*(1+.4*(SK.luck||0)));
       spark(tx*T+16,ty*T+16,pw.c,16);say(tx*T+16,ty*T-6,pw.name+' !',pw.c);[523,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.1,'triangle',.05),i*70));powHud()}
   }
   const mr=P.mag>0?4:SK.magnet||0;
   if(mr){
     const cx=Math.floor((P.x+13)/T),cy=Math.floor((P.y+13)/T);let n=0;
     for(let ty=Math.max(0,cy-mr+1);ty<=Math.min(ROWS-1,cy+mr-1);ty++)for(let tx=cx-mr;tx<=cx+mr;tx++)if(tile(tx,ty)==='o'){
-      G.g[ty][tx]=' ';coins+=coinGain();addXP(1);n++;parts.push({x:tx*T+16,y:ty*T+16,vx:(P.x+13-tx*T-16)/9,vy:(P.y+13-ty*T-16)/9,life:9,c:'#ffd23f',ng:1,big:1})}
+      G.g[ty][tx]=' ';coins+=coinGain();addXP(2);n++;parts.push({x:tx*T+16,y:ty*T+16,vx:(P.x+13-tx*T-16)/9,vy:(P.y+13-ty*T-16)/9,life:9,c:'#ffd23f',ng:1,big:1})}
     if(n){beep(1046,.05);hud()}
   }
 }
@@ -757,10 +759,10 @@ function step(){
     for(const e of ev){
       const k=e[0];
       if(k==='jump'){beep(520,.09);beep(780,.07)}
-      else if(k==='stomp'||k==='burn'||k==='zap'){const b=e[1];burned++;addXP(b.minion?2:5);if(SK.vamp&&burned%20===0){lives++;say(P.x+13,P.y-24,'+1 LIFE','#ff5d8f')}spark(b.x+14,b.y+10,k==='burn'?'#5fd4ff':k==='zap'?'#ff3355':'#ff8a3d',14);say(b.x+14,b.y-4,b.fly?'NO FUD !':b.hop?'NO RUG !':b.bat?'NO SHORTS !':'BURN !','#ff5d8f');beep(300,.08);beep(600,.1,'triangle');hud()}
+      else if(k==='stomp'||k==='burn'||k==='zap'){const b=e[1];burned++;addXP(b.minion?3:8);if(SK.vamp&&burned%20===0){lives++;say(P.x+13,P.y-24,'+1 LIFE','#ff5d8f')}spark(b.x+14,b.y+10,k==='burn'?'#5fd4ff':k==='zap'?'#ff3355':'#ff8a3d',14);say(b.x+14,b.y-4,b.fly?'NO FUD !':b.hop?'NO RUG !':b.bat?'NO SHORTS !':'BURN !','#ff5d8f');beep(300,.08);beep(600,.1,'triangle');hud()}
       else if(k==='wake'){playSong('boss');banner=150;bannerTxt=WORLDS[curW].boss+' appears!';beep(160,.3,'sawtooth',.05);setTimeout(()=>beep(120,.4,'sawtooth',.05),200)}
-      else if(k==='bossHit'){const B=e[1];addXP(10);shake=10;spark(B.x+30,B.y+10,'#ffd23f',20);say(B.x+30,B.y-12,B.hp>0?B.hp+' to go!':'','#ffd23f');beep(200,.12,'square',.06);beep(400,.15,'triangle')}
-      else if(k==='bossDead'){const B=e[1];addXP(40);stopSong();shake=20;burned+=5;coins+=20;spark(B.x+30,B.y+20,'#ff8a3d',40);spark(B.x+30,B.y+20,'#ffd23f',30);say(B.x+30,B.y-20,'BOSS BURNED! +20 000','#ffd23f');[392,523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle',.06),i*90));hud()}
+      else if(k==='bossHit'){const B=e[1];addXP(15);shake=10;spark(B.x+30,B.y+10,'#ffd23f',20);say(B.x+30,B.y-12,B.hp>0?B.hp+' to go!':'','#ffd23f');beep(200,.12,'square',.06);beep(400,.15,'triangle')}
+      else if(k==='bossDead'){const B=e[1];addXP(50);stopSong();shake=20;burned+=5;coins+=20;spark(B.x+30,B.y+20,'#ff8a3d',40);spark(B.x+30,B.y+20,'#ffd23f',30);say(B.x+30,B.y-20,'BOSS BURNED! +20 000','#ffd23f');[392,523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle',.06),i*90));hud()}
       else if(k==='throw')beep(140,.1,'square',.03);
       else if(k==='roar'){shake=Math.max(shake,5);beep(90,.25,'sawtooth',.05)}
       else if(k==='quake'){shake=Math.max(shake,8);beep(80,.2,'sawtooth',.05)}
@@ -1104,9 +1106,9 @@ function draw(t){
   ctx.setTransform(dpr,0,0,dpr,0,0);
   if(Wd.tint){ctx.fillStyle=Wd.tint;ctx.fillRect(0,0,W,H)}
   if(boss&&boss.awake&&!boss.dead&&state==='play'){
-    const bw=Math.min(260,W*.55),bx=(W-bw)/2,by=H-34;
+    const bw=Math.min(260,W*.55),bx=Math.max(16,Math.min((W-bw)/2,W-bw-130)),by=H-34;
     ctx.fillStyle='#0b1442d9';rr(bx-8,by-22,bw+16,40,10);ctx.fill();
-    ctx.fillStyle='#ffd23f';ctx.font="14px 'Lilita One',sans-serif";ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(Wd.boss,W/2,by-10);
+    ctx.fillStyle='#ffd23f';ctx.font="14px 'Lilita One',sans-serif";ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(Wd.boss,bx+bw/2,by-10);
     ctx.fillStyle='#ffffff22';rr(bx,by,bw,8,4);ctx.fill();ctx.fillStyle='#ff5d8f';rr(bx,by,bw*boss.hp/boss.max,8,4);ctx.fill();
   }
   if(banner>0&&state==='play'){banner--;ctx.globalAlpha=Math.min(1,banner/30);
