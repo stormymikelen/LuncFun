@@ -102,7 +102,7 @@ async function poll() {
 }
 
 // ---- HTTP server
-const lastScore = new Map(); // simple anti-spam: 1 score every 5 s per player
+const lastScore = new Map(); // simple anti-spam: 1 score every 5 s per player (kept in memory 5 s only, no database)
 function json(res, code, obj) {
   res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(obj));
@@ -138,6 +138,7 @@ http.createServer(async (req, res) => {
       const now = Date.now();
       if (now - (lastScore.get(o.u) || 0) < 5000) return json(res, 429, { ok: false, error: 'Too fast' });
       lastScore.set(o.u, now);
+      setTimeout(() => { if (lastScore.get(o.u) === now) lastScore.delete(o.u); }, 5000).unref();
       try {
         await tg('setGameScore', { user_id: o.u, score, ...target(o), force: false });
         return json(res, 200, { ok: true, newBest: true });

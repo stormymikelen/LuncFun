@@ -51,3 +51,13 @@ Un bot Telegram ne peut avoir qu'un seul programme qui lit ses messages, en poll
 
 - Les liens de jeu sont signés et valables 6 heures : un joueur ne peut envoyer un score que pour lui-même.
 - Le jeu tourne dans le navigateur, donc un tricheur doué pourrait envoyer un faux score. Le serveur bloque les valeurs impossibles et limite les envois (1 toutes les 5 s). Pour un classement « pour le fun », ça suffit. N'associe pas de vraies récompenses en LUNC à ce classement sans contrôle supplémentaire.
+
+## Mentions légales et données
+
+Le jeu affiche un écran « Legal & privacy » (lien sur l'écran d'accueil) :
+
+- jeu gratuit de fans, pour adultes (18+), sans achat, sans pub, sans paiement ;
+- les « LUNC », objets, skins et entrées du Dex sont des points fictifs sans valeur, non transférables et non échangeables : ce ne sont pas des crypto-actifs ;
+- aucune récompense, aucun airdrop, aucun gain promis ; pas de mise, donc pas de jeu d'argent ;
+- aucun conseil financier ni offre de crypto-actifs ; pas d'affiliation avec Terraform Labs, Telegram ou une plateforme d'échange ;
+- données : pas de compte, pas de traceur, pas de cookie d'analyse, pas de police Google chargée ; la progression reste dans le navigateur du joueur ; le score de l'histoire est envoyé à Telegram pour le classement natif ; le serveur n'a pas de base de données (il garde seulement 5 secondes en mémoire l'heure du dernier score, contre le spam).
