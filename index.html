@@ -1115,8 +1115,8 @@ function step(){
       if(k==='jump'){beep(520,.09);beep(780,.07)}
       else if(k==='stomp'||k==='burn'||k==='zap'){const b=e[1];burned++;addXP(b.minion?3:8);if(SK.vamp&&burned%20===0){lives++;say(P.x+13,P.y-24,'+1 LIFE','#ff5d8f')}spark(b.x+14,b.y+10,k==='burn'?'#5fd4ff':k==='zap'?'#ff3355':'#ff8a3d',14);say(b.x+14,b.y-4,b.fly?'NO FUD !':b.hop?'NO RUG !':b.bat?'NO SHORTS !':'BURN !','#ff5d8f');beep(300,.08);beep(600,.1,'triangle');hud()}
       else if(k==='wake'){playSong('boss');banner=150;bannerTxt=WORLDS[boss&&boss.wi!=null?boss.wi:curW].boss+(mode==='endless'?' attacks! Beat it for loot':' appears!');beep(160,.3,'sawtooth',.05);setTimeout(()=>beep(120,.4,'sawtooth',.05),200)}
-      else if(k==='bossHit'){const B=e[1];addXP(15);shake=10;spark(B.x+30,B.y+10,'#ffd23f',20);say(B.x+30,B.y-12,B.hp>0?B.hp+' to go!':'','#ffd23f');beep(200,.12,'square',.06);beep(400,.15,'triangle')}
-      else if(k==='bossDead'){const B=e[1];addXP(50);addSta(40);bossKills++;
+      else if(k==='bossHit'){const B=e[1];shake=10;spark(B.x+30,B.y+10,'#ffd23f',20);say(B.x+30,B.y-12,B.hp>0?B.hp+' to go!':'','#ffd23f');beep(200,.12,'square',.06);beep(400,.15,'triangle')}
+      else if(k==='bossDead'){const B=e[1];addXP(100);addSta(40);bossKills++;
         if(mode==='endless'){
           for(let i=0;i<3;i++)drops.push({x:B.x+8+i*14,y:B.y,vy:-6-i,t:-i*12,g:rollGear(true)});
           const cx=Math.floor((B.x+30)/T);for(let i=0;i<16;i++){const tx=cx-5+Math.floor(Math.random()*11),ty=5+Math.floor(Math.random()*4);if(G.g[ty][tx]===' ')G.g[ty][tx]='o'}
