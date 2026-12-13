@@ -38,7 +38,7 @@ Exemple avec Render :
 
 ## 3. Jouer
 
-Dans @luncrotti, tape `/play`. Le bot poste la carte du jeu avec un bouton **Play**. À la fin de chaque partie, le meilleur score de chaque joueur est enregistré. Le classement apparaît sous le message du jeu dans Telegram, et en bas du jeu.
+Dans le groupe Funntoken, tape `/play`. Le bot poste la carte du jeu avec un bouton **Play**. À la fin de chaque partie, le meilleur score de chaque joueur est enregistré. Le classement apparaît sous le message du jeu dans Telegram, et en bas du jeu.
 
 ## ⚠️ Si Cosmos-Bot tourne déjà ailleurs
 
@@ -62,7 +62,7 @@ The game shows a "Legal & privacy" screen (link on the title screen):
 - no reward, airdrop or prize is promised; there is no stake, so it is not a gambling game; the leaderboard has no contests and no prizes;
 - no financial advice and no offer of crypto-assets; not affiliated with Terraform Labs, Telegram or any exchange;
 - data: no account, no trackers, no analytics cookies and no Google Fonts; progress stays in the player's browser; the story score is sent to Telegram for its native leaderboard; the server has no database (it only keeps the time of the last score in memory for 5 seconds to block spam).
-- publisher (admins of @luncrotti) and hosts (GitHub Pages, Render) are named; the terms show their last update date;
+- publisher (admins of the Funntoken Telegram group) and hosts (GitHub Pages, Render) are named; the terms show their last update date;
 - title font: Archivo Black (SIL Open Font License 1.1), see `FONT-LICENSE-OFL.txt`.
 
 ### Admin checklist to stay compliant
