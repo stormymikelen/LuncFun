@@ -30,11 +30,14 @@ h1 span{color:var(--ink)}
 .stage{position:relative;height:min(64vh,540px);min-height:260px;border-radius:18px;overflow:hidden;background:#070d30;box-shadow:0 0 0 3px var(--gold),0 12px 40px #0008;touch-action:none}
 @media(max-width:600px){.stage{height:max(260px,calc(100svh - 250px))}}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hud{position:absolute;top:8px;left:8px;right:8px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
+.hud{position:absolute;top:8px;left:8px;right:60px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
 .pill{background:#0b1442d9;border:2px solid #ffd23f66;border-radius:99px;padding:2px 11px;font-weight:800;font-size:14px;white-space:nowrap}
 .pill b{color:var(--gold)}
 .autoBtn{position:absolute;right:10px;bottom:10px;font:400 16px 'Lilita One',system-ui,sans-serif;min-height:44px;padding:6px 16px;border-radius:99px;border:2px solid var(--gold);background:#0b1442d9;color:var(--gold);cursor:pointer}
 .autoBtn[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.muteBtn{position:absolute;top:6px;right:8px;width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);background:#0b1442d9;color:var(--gold);display:grid;place-items:center;cursor:pointer;padding:0}
+.muteBtn .slash{display:none}.muteBtn.off{opacity:.75}.muteBtn.off .slash{display:inline}
+.muteBtn:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
 .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;background:radial-gradient(circle at 50% 40%,#1b2a80ee,#070d30f2);overflow:auto}
 .ov[hidden]{display:none}
 .ov h2{font:400 clamp(30px,6vw,52px)/1.05 'Lilita One',system-ui,sans-serif;margin:0;color:var(--gold);text-wrap:balance}
@@ -66,6 +69,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <span class="pill" id="hPow" hidden></span>
   </div>
   <button class="autoBtn" id="autoBtn" type="button" aria-pressed="false">Auto</button>
+  <button class="muteBtn" id="muteBtn" type="button" aria-pressed="true" aria-label="Music on"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/><path class="slash" d="M3 3l18 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
   <div class="ov" id="ov">
     <h2 id="ovT">To the moon, smiley!</h2>
     <p id="ovP">Run through 6 worlds, ride moving platforms, grab power-ups from the pink ! blocks and burn the boss guarding each rocket. Or see how far you get in the endless run.</p>
@@ -94,7 +98,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   </div>
   <button class="jump" data-k="j" aria-label="Jump">Jump</button>
 </div>
-<p class="help">Keyboard: arrows or A/D to move, Space or W to jump. Hold jump to jump higher, tap it again to swim in the ocean, hold it to fly with the rocket power-up. Stomp each boss to unlock its rocket. Auto button or P: the smiley plays by itself (no leaderboard).</p>
+<p class="help">Keyboard: arrows or A/D to move, Space or W to jump. Hold jump to jump higher, tap it again to swim in the ocean, hold it to fly with the rocket power-up. Stomp each boss to unlock its rocket. Auto button or P: the smiley plays by itself (no leaderboard). Music button or M: music on or off.</p>
 
 <style>
 .lb{margin-top:22px;background:var(--panel);border-radius:18px;padding:16px clamp(14px,3vw,24px);border:2px solid #ffd23f44}
@@ -139,12 +143,12 @@ const PHYS={
   moon:{acc:.5,air:.35,fric:.8,maxV:3.8,jv:-9.6,g:.33,maxFall:8,cut:-3}
 };
 const WORLDS=[
-  {name:'Bear Forest',sky:['#04120c','#0d3524','#1f5a3a'],orb:['#fff1b8',.1,.8,.2],stars:1,hills:['#0f3322','#164a30'],gnd:['#3b2716','#4d341e'],top:'#6fdc6a',topD:'#2f8f3c',plat:'#c98a4a',platH:'#f2c48e',spike:'#ff5d8f',bear:'#8a5530',amb:'leaf',phys:'normal',boss:'King Bear'},
-  {name:'Burn Desert',sky:['#3a1240','#c4532a','#f6b25a'],orb:['#fff0a0',.14,.75,.3],stars:0,hills:['#b8682e','#d08542'],gnd:['#9a5a24','#b56d30'],top:'#ffdc8a',topD:'#c9962a',plat:'#8a4a2a',platH:'#d08a5a',spike:'#6a3a1a',bear:'#c4904a',amb:'sand',phys:'normal',boss:'Dune Bear'},
-  {name:'FUD Ocean',sky:['#011526','#033a5e','#06709a'],orb:null,stars:0,hills:['#032e4a','#05405f'],gnd:['#123452','#1a4668'],top:'#4fd6c9',topD:'#1f8f88',plat:'#2a8a7a',platH:'#7fe0d0',spike:'#ff7a5a',bear:'#5a6a8a',amb:'bubble',phys:'water',boss:'Shark Bear',tint:'#0a6aa826'},
-  {name:'Flame Valley',sky:['#140303','#4a0e06','#9a2a08'],orb:['#ff6a3a',.09,.78,.22],stars:1,hills:['#300805','#460c06'],gnd:['#2a1714','#3a201c'],top:'#ff6a2a',topD:'#a8300a',plat:'#5a2a1a',platH:'#ff8a3d',spike:'#ffb020',bear:'#6a2a1a',amb:'ember',phys:'normal',boss:'Lava Bear',lava:1},
-  {name:'Frozen Chain',sky:['#06122e','#2a5a98','#9ccaee'],orb:['#e8f6ff',.07,.22,.2],stars:1,hills:['#6f9ccc','#94bde6'],gnd:['#3e5c8a','#4c70a2'],top:'#f4fbff',topD:'#a8d0f0',plat:'#7ab8e8',platH:'#e0f4ff',spike:'#bfe6ff',bear:'#dfe8f6',amb:'snow',phys:'ice',boss:'Ice Bear'},
-  {name:'To The Moon',sky:['#000003','#0b1442','#2a1a5a'],orb:['#4aa3ff',.08,.8,.22],earth:1,stars:1,hills:['#2a2a44','#38385a'],gnd:['#46465e','#565672'],top:'#ffd23f',topD:'#c99a12',plat:'#ff5d8f',platH:'#ffb3c9',spike:'#ff5d8f',bear:'#8b3fd1',amb:'star',phys:'moon',boss:'FUD Lord'}
+  {name:'Bear Forest',sky:['#04120c','#0d3524','#1f5a3a'],orb:['#fff1b8',.1,.8,.2],stars:1,hills:['#0f3322','#164a30'],gnd:['#3b2716','#4d341e'],top:'#6fdc6a',topD:'#2f8f3c',plat:'#c98a4a',platH:'#f2c48e',spike:'#ff5d8f',bear:'#8a5530',amb:'leaf',phys:'normal',boss:'King Bear',song:'forest'},
+  {name:'Burn Desert',sky:['#3a1240','#c4532a','#f6b25a'],orb:['#fff0a0',.14,.75,.3],stars:0,hills:['#b8682e','#d08542'],gnd:['#9a5a24','#b56d30'],top:'#ffdc8a',topD:'#c9962a',plat:'#8a4a2a',platH:'#d08a5a',spike:'#6a3a1a',bear:'#c4904a',amb:'sand',phys:'normal',boss:'Dune Bear',song:'desert'},
+  {name:'FUD Ocean',sky:['#011526','#033a5e','#06709a'],orb:null,stars:0,hills:['#032e4a','#05405f'],gnd:['#123452','#1a4668'],top:'#4fd6c9',topD:'#1f8f88',plat:'#2a8a7a',platH:'#7fe0d0',spike:'#ff7a5a',bear:'#5a6a8a',amb:'bubble',phys:'water',boss:'Shark Bear',tint:'#0a6aa826',song:'ocean'},
+  {name:'Flame Valley',sky:['#140303','#4a0e06','#9a2a08'],orb:['#ff6a3a',.09,.78,.22],stars:1,hills:['#300805','#460c06'],gnd:['#2a1714','#3a201c'],top:'#ff6a2a',topD:'#a8300a',plat:'#5a2a1a',platH:'#ff8a3d',spike:'#ffb020',bear:'#6a2a1a',amb:'ember',phys:'normal',boss:'Lava Bear',lava:1,song:'flames'},
+  {name:'Frozen Chain',sky:['#06122e','#2a5a98','#9ccaee'],orb:['#e8f6ff',.07,.22,.2],stars:1,hills:['#6f9ccc','#94bde6'],gnd:['#3e5c8a','#4c70a2'],top:'#f4fbff',topD:'#a8d0f0',plat:'#7ab8e8',platH:'#e0f4ff',spike:'#bfe6ff',bear:'#dfe8f6',amb:'snow',phys:'ice',boss:'Ice Bear',song:'ice'},
+  {name:'To The Moon',sky:['#000003','#0b1442','#2a1a5a'],orb:['#4aa3ff',.08,.8,.22],earth:1,stars:1,hills:['#2a2a44','#38385a'],gnd:['#46465e','#565672'],top:'#ffd23f',topD:'#c99a12',plat:'#ff5d8f',platH:'#ffb3c9',spike:'#ff5d8f',bear:'#8b3fd1',amb:'star',phys:'moon',boss:'FUD Lord',song:'moon'}
 ];
 let PHY=PHYS.normal,curW=0;
 function setWorld(i){curW=i;PHY=PHYS[WORLDS[i].phys]}
@@ -234,6 +238,59 @@ let ac=null;
 function initAudio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}}
 function beep(f,d=.08,type='square',v=.04){if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,ac.currentTime);g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
 
+// ---------- music: one chiptune loop per world, generated live (no audio files)
+const SONGS={
+  forest:{bpm:112,root:60,sc:[0,2,4,7,9],lw:'triangle',bw:'square',a:'02420.7-5420.2--',b:'45754.2-4202.0--',bs:'0.0.3.3.4.4.3.2.',d:'k.h.s.h.k.h.s.hh',lv:.11,bv:.035},
+  desert:{bpm:100,root:62,sc:[0,1,4,5,7,8,10],lw:'square',bw:'triangle',a:'0124-21.0.4542--',b:'7654-5.4210.1-0-',bs:'0..0..0.1..1..0.',d:'k..k..s.k.hk..s.',lv:.05,bv:.09},
+  ocean:{bpm:84,root:60,sc:[0,2,4,6,7,9,11],lw:'sine',bw:'triangle',a:'4-6-7---6-4-2---',b:'9-7-6---4-2-4---',bs:'0-------4-------',d:'....h.......h...',lv:.12,bv:.08,echo:1},
+  flames:{bpm:140,root:57,sc:[0,2,3,5,7,8,11],lw:'sawtooth',bw:'square',a:'0.2.3.4.5-4-3-2-',b:'7.6.5.4.3-6-5---',bs:'0.0.0.0.5.5.4.4.',d:'khskkhskkhskkhsh',lv:.045,bv:.04},
+  ice:{bpm:96,root:72,sc:[0,3,5,7,10],lw:'sine',bw:'triangle',a:'0.4.3.2.0...2.3.',b:'5.4.3.4.2.......',bs:'0-------2-------',d:'h...h...h...h.h.',lv:.1,bv:.08,echo:1},
+  moon:{bpm:120,root:60,sc:[0,2,4,6,8,10],lw:'triangle',bw:'sine',a:'0246864202468642',b:'1357975313579753',bs:'0.......3.......',d:'k...h...k.k.h...',lv:.08,bv:.12,echo:1},
+  boss:{bpm:156,root:52,sc:[0,1,3,5,6,7,10],lw:'square',bw:'sawtooth',a:'0.0.3.0.5.4.3.1.',b:'0.0.3.0.7.6.5.4.',bs:'0.0.0.0.1.1.0.0.',d:'kkskkkskkkskkhss',lv:.05,bv:.04}
+};
+let music=null,mg=null,dly=null,noiseBuf=null,musicOn=true;
+try{musicOn=localStorage.getItem('luncfun-music')!=='off'}catch(e){}
+function audioGraph(){
+  if(mg||!ac)return;
+  try{
+    mg=ac.createGain();mg.gain.value=musicOn?.32:0;mg.connect(ac.destination);
+    dly=ac.createDelay(1);dly.delayTime.value=.32;const fb=ac.createGain();fb.gain.value=.35;dly.connect(fb);fb.connect(dly);const wet=ac.createGain();wet.gain.value=.45;dly.connect(wet);wet.connect(mg);
+    noiseBuf=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate);const ch=noiseBuf.getChannelData(0);for(let i=0;i<ch.length;i++)ch[i]=Math.random()*2-1;
+  }catch(e){mg=null}
+}
+const deg=(sc,d)=>sc[d%sc.length]+12*Math.floor(d/sc.length),hz=m=>440*Math.pow(2,(m-69)/12),noteOf=c=>c==='.'||c==='-'?null:parseInt(c,36);
+function tone(f,t,dur,type,vol,echo){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(mg);if(echo)g.connect(dly);o.start(t);o.stop(t+dur+.05)}
+function drum(k,t){
+  const g=ac.createGain();g.connect(mg);
+  if(k==='k'){const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.0001,t+.16);o.connect(g);o.start(t);o.stop(t+.2);return}
+  const n=ac.createBufferSource(),f=ac.createBiquadFilter();n.buffer=noiseBuf;
+  if(k==='h'){f.type='highpass';f.frequency.value=7000;g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+.05)}
+  else{f.type='bandpass';f.frequency.value=1800;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.0001,t+.13)}
+  n.connect(f);f.connect(g);n.start(t);n.stop(t+.15);
+}
+function schedule(){
+  if(!music||!ac||!mg)return;
+  const S=SONGS[music.song],sp=60/S.bpm/2;
+  if(music.next<ac.currentTime-.5)music.next=ac.currentTime+.05;
+  while(music.next<ac.currentTime+.15){
+    const i=music.step%16,line=Math.floor(music.step/16)%2?S.b:S.a,t=music.next;
+    try{
+      const d=noteOf(line[i]);if(d!=null){let len=1;while(i+len<16&&line[i+len]==='-')len++;tone(hz(S.root+deg(S.sc,d)),t,sp*len*.95,S.lw,S.lv,S.echo)}
+      const bd=noteOf(S.bs[i]);if(bd!=null){let len=1;while(i+len<16&&S.bs[i+len]==='-')len++;tone(hz(S.root-24+deg(S.sc,bd)),t,sp*len*.9,S.bw,S.bv)}
+      if(S.d[i]!=='.')drum(S.d[i],t);
+    }catch(e){}
+    music.step++;music.next+=sp;
+  }
+}
+setInterval(schedule,40);
+function playSong(key){if(!ac)return;audioGraph();if(!mg||(music&&music.song===key))return;music={song:key,step:0,next:ac.currentTime+.08}}
+function stopSong(){music=null}
+function setMusic(on){
+  musicOn=on;try{localStorage.setItem('luncfun-music',on?'on':'off')}catch(e){}
+  if(mg)mg.gain.setTargetAtTime(on?.32:0,ac.currentTime,.05);
+  const b=$('muteBtn');b.setAttribute('aria-pressed',on);b.setAttribute('aria-label',on?'Music on':'Music off');b.classList.toggle('off',!on);
+}
+
 function newPlayer(){return{x:2*T,y:9*T,w:26,h:26,vx:0,vy:0,on:false,face:1,coy:0,buf:0,dead:false,hidden:false,jet:0,shield:0,mag:0,ride:null}}
 function mkEnemy(e){
   if(e.fire)return{fire:1,x:e.x*T+7,y:12*T,w:18,h:18,by:11*T+20,ph:e.ph,dead:0,dir:1};
@@ -245,7 +302,7 @@ function sync(){
 }
 function begin(){
   bears=[];movers=[];proj=[];parts=[];P=newPlayer();G.ei=0;G.mi=0;sync();
-  S={p:P,bears,movers,boss,proj};state='play';if(auto)autoUsed=true;resetAI();hud();powHud();
+  S={p:P,bears,movers,boss,proj};state='play';if(auto)autoUsed=true;resetAI();hud();powHud();playSong(WORLDS[curW].song);
 }
 function loadLevel(n){
   mode='story';lvlN=n;G=buildLevel(n);setWorld(n-1);startCoins=coins;startBurned=burned;
@@ -392,7 +449,7 @@ function frame(S,inp,t,ev){
 // ---------- game flow
 function die(){
   if(state!=='play')return;
-  state='dead';P.dead=true;P.vy=-9;lives--;beep(220,.15,'sawtooth');setTimeout(()=>beep(110,.35,'sawtooth'),140);hud();
+  state='dead';stopSong();P.dead=true;P.vy=-9;lives--;beep(220,.15,'sawtooth');setTimeout(()=>beep(110,.35,'sawtooth'),140);hud();
   setTimeout(()=>{
     if(mode==='endless'){
       if(!autoUsed&&dist>bestD){bestD=dist;try{localStorage.setItem('luncfun-bestd',bestD)}catch(e){}}hud();
@@ -402,7 +459,7 @@ function die(){
   },1000);
 }
 function finishLevel(){
-  state='done';P.hidden=true;rocket.fly=true;[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle',.06),i*120));
+  state='done';stopSong();P.hidden=true;rocket.fly=true;[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle',.06),i*120));
   setTimeout(()=>{
     if(lvlN<LEVELS)show(`World ${lvlN} complete!`,`${fmt(coins)} LUNC in the wallet so far. Next stop: ${WORLDS[lvlN].name}.`,[['Next world',()=>loadLevel(lvlN+1)]],false);
     else{saveBest();show('LUNC reached the Moon!',`Well done! ${fmt(coins)} LUNC collected and ${burned} enemies burned across 6 worlds. Lunc Fun forever.`,[['Play again',newGame],['Endless run',startEndless]],true)}
@@ -412,7 +469,7 @@ function saveBest(){if(!autoUsed&&coins>best){best=coins;try{localStorage.setIte
 function endlessTick(){
   genEndless(P.x);
   const d=Math.max(dist,Math.floor(P.x/T));if(d!==dist){dist=d;hud()}
-  const wi=G.wcol[Math.floor((P.x+13)/T)]||0;if(wi!==curW){setWorld(wi);banner=150;bannerTxt=WORLDS[wi].name}
+  const wi=G.wcol[Math.floor((P.x+13)/T)]||0;if(wi!==curW){setWorld(wi);banner=150;bannerTxt=WORLDS[wi].name;playSong(WORLDS[wi].song)}
   if(tick%120===0){const lim=P.x-24*T;for(let i=bears.length;i--;)if(bears[i].x<lim)bears.splice(i,1);for(let i=movers.length;i--;)if(movers[i].x0+movers[i].w<lim&&P.ride!==movers[i])movers.splice(i,1)}
 }
 
@@ -421,7 +478,7 @@ function show(t,p,btns,sub){
   $('ovT').textContent=t;$('ovP').textContent=p;
   const box=$('ovBtns');box.replaceChildren();
   btns.forEach(([label,act],i)=>{const b=document.createElement('button');b.type='button';b.className=i?'btn alt':'btn';b.textContent=label;b.addEventListener('click',()=>{initAudio();ov.hidden=true;act()});box.append(b)});
-  ov.hidden=false;$('sub').hidden=!sub;$('subMsg').textContent='';
+  stopSong();ov.hidden=false;$('sub').hidden=!sub;$('subMsg').textContent='';
   endRun={coins,burned,lvl:lvlN,auto:autoUsed,mode};
   if(state!=='menu')box.firstChild.focus();
   if(sub)boardOnEnd();
@@ -435,6 +492,8 @@ addEventListener('keydown',e=>{const k=km[e.code];if(k&&ov.hidden){e.preventDefa
 addEventListener('keyup',e=>{const k=km[e.code];if(k)keys[k]=0});
 addEventListener('keydown',e=>{if(e.code==='KeyP'&&ov.hidden&&!e.repeat)setAuto(!auto)});
 $('autoBtn').addEventListener('click',e=>{setAuto(!auto);e.currentTarget.blur()});
+$('muteBtn').addEventListener('click',e=>{initAudio();audioGraph();setMusic(!musicOn);if(musicOn&&state==='play')playSong(boss&&boss.awake&&!boss.dead?'boss':WORLDS[curW].song);e.currentTarget.blur()});
+addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat&&e.target.tagName!=='INPUT')$('muteBtn').click()});
 for(const b of document.querySelectorAll('.pad button')){
   const k=b.dataset.k,up=()=>{keys[k]=0;b.classList.remove('on')};
   b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}press(k);b.classList.add('on')});
@@ -565,9 +624,9 @@ function step(){
       const k=e[0];
       if(k==='jump'){beep(520,.09);beep(780,.07)}
       else if(k==='stomp'||k==='burn'){const b=e[1];burned++;spark(b.x+14,b.y+10,k==='burn'?'#5fd4ff':'#ff8a3d',14);say(b.x+14,b.y-4,b.fly?'NO FUD !':'BURN !','#ff5d8f');beep(300,.08);beep(600,.1,'triangle');hud()}
-      else if(k==='wake'){banner=150;bannerTxt=WORLDS[curW].boss+' appears!';beep(160,.3,'sawtooth',.05);setTimeout(()=>beep(120,.4,'sawtooth',.05),200)}
+      else if(k==='wake'){playSong('boss');banner=150;bannerTxt=WORLDS[curW].boss+' appears!';beep(160,.3,'sawtooth',.05);setTimeout(()=>beep(120,.4,'sawtooth',.05),200)}
       else if(k==='bossHit'){const B=e[1];shake=10;spark(B.x+30,B.y+10,'#ffd23f',20);say(B.x+30,B.y-12,B.hp>0?B.hp+' to go!':'','#ffd23f');beep(200,.12,'square',.06);beep(400,.15,'triangle')}
-      else if(k==='bossDead'){const B=e[1];shake=20;burned+=5;coins+=20;spark(B.x+30,B.y+20,'#ff8a3d',40);spark(B.x+30,B.y+20,'#ffd23f',30);say(B.x+30,B.y-20,'BOSS BURNED! +20 000','#ffd23f');[392,523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle',.06),i*90));hud()}
+      else if(k==='bossDead'){const B=e[1];stopSong();shake=20;burned+=5;coins+=20;spark(B.x+30,B.y+20,'#ff8a3d',40);spark(B.x+30,B.y+20,'#ffd23f',30);say(B.x+30,B.y-20,'BOSS BURNED! +20 000','#ffd23f');[392,523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle',.06),i*90));hud()}
       else if(k==='throw')beep(140,.1,'square',.03);
       else if(k==='quake'){shake=Math.max(shake,8);beep(80,.2,'sawtooth',.05)}
       else if(k==='die')died=true;
@@ -811,6 +870,7 @@ function loop(t){
   draw(t);
 }
 G=buildLevel(1);setWorld(0);
+setMusic(musicOn);
 show('To the moon, smiley!',$('ovP').textContent,[['Play story',newGame],['Endless run',startEndless]],false);
 hud();
 requestAnimationFrame(loop);
