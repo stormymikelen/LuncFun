@@ -66,13 +66,32 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .gwbox span{font-size:14px;line-height:1.35}
 .gwbar{display:block;width:100%;height:5px;border-radius:3px;background:#ffffff1f;margin-top:6px;overflow:hidden}.gwbar i{display:block;height:100%;width:100%;background:var(--rc)}
 .pick h3{font:400 clamp(22px,4.5vw,34px)/1.1 'Lilita One',system-ui,sans-serif;color:#4fd66a;margin:0}
-.cards{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;width:100%}
-.card{flex:1 1 150px;max-width:210px;min-height:44px;display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px;border-radius:14px;border:2px solid var(--gold);background:var(--panel);color:var(--ink);font:600 14px/1.35 Nunito,sans-serif;cursor:pointer}
-.card.act{border-color:var(--pink)}
-.card small{font-weight:800;font-size:12px;color:var(--gold);opacity:.9}.card.act small{color:var(--pink)}
-.card b{font:400 18px/1.1 'Lilita One',system-ui,sans-serif;color:#fff}
-.card:hover,.card:focus-visible{background:#22308a;outline:3px solid #4fd66a;outline-offset:2px}
-.card.chosen{background:#1f5a3a;outline:4px solid #4fd66a;outline-offset:2px;box-shadow:0 0 28px #4fd66a;transform:scale(1.05);transition:transform .2s}
+.pick{gap:6px}
+.pick h3{font:400 clamp(24px,5vw,36px)/1.05 'Lilita One',system-ui,sans-serif;color:#4fd66a;margin:0;text-shadow:0 3px 0 #0b1442}
+.pick p.psub{margin:0 0 4px;font-weight:700;font-size:13px;opacity:.8}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(700px,100%)}
+.card{--c:#4fd66a;--c2:#1f6a4a;position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-height:44px;padding:16px 12px 14px;border-radius:18px;border:2px solid var(--c);background:linear-gradient(165deg,var(--c2) 0%,#16226a 58%);color:var(--ink);font:600 13.5px/1.35 Nunito,sans-serif;cursor:pointer;text-align:center;box-shadow:0 6px 0 #0006,inset 0 1px 0 #ffffff26;animation:cardIn .38s cubic-bezier(.2,1.4,.4,1) backwards;animation-delay:calc(var(--i)*90ms);transition:transform .15s}
+.card.act{--c:#ff5d8f;--c2:#7a1f4a}
+@keyframes cardIn{from{opacity:0;transform:translateY(22px) scale(.92)}}
+.card .ic{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff40,transparent 60%),var(--c);color:#0b1442;box-shadow:0 0 0 4px #0b144299,0 0 22px color-mix(in srgb,var(--c) 60%,transparent)}
+.card .ic svg{width:34px;height:34px}
+.card .ck{position:absolute;top:8px;right:9px;font:800 12px Nunito,sans-serif;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;background:#0b144299;color:var(--c)}
+.card .tg{display:inline-block;font:800 11px Nunito,sans-serif;letter-spacing:.02em;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c)}
+.card b{font:400 19px/1.1 'Lilita One',system-ui,sans-serif;color:#fff}
+.card .ds{opacity:.92}
+.card .pips{display:flex;gap:4px;margin-top:2px}.card .pips i{width:10px;height:10px;border-radius:50%;background:#ffffff26}.card .pips i.on{background:var(--c)}.card .pips i.nw{background:#fff;box-shadow:0 0 8px var(--c)}
+.card:hover{transform:translateY(-3px)}
+.card:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.card.chosen{outline:4px solid #4fd66a;outline-offset:3px;box-shadow:0 0 34px #4fd66a;transform:scale(1.05)}
+@media(max-width:600px){
+  .cards{grid-template-columns:1fr;gap:8px}
+  .card{flex-direction:row;align-items:center;text-align:left;padding:10px 34px 10px 10px;gap:12px}
+  .card .ic{flex:none;width:52px;height:52px}.card .ic svg{width:28px;height:28px}
+  .card .ct{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .card b{font-size:17px}.card .ds{font-size:12.5px}
+}
+.card .ct{display:flex;flex-direction:column;align-items:inherit;gap:4px}
+@media(max-width:600px){.card .ct{align-items:flex-start;text-align:left}}
 .autoBtn{position:absolute;right:8px;bottom:8px;font:400 14px 'Lilita One',system-ui,sans-serif;min-height:36px;padding:4px 12px;border-radius:99px;border:2px solid var(--gold);background:#0b1442d9;color:var(--gold);cursor:pointer}
 .autoBtn[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
 .autoBtn{z-index:3}.ov,.pick{z-index:2}
@@ -125,6 +144,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   </div>
   <div class="pick" id="pick" hidden>
     <h3 id="pickT">Level up! Pick a skill</h3>
+    <p class="psub" id="pickS">Pick 1 of 3 skills</p>
     <div class="cards" id="cards"></div>
   </div>
   <div class="ov" id="ov">
@@ -148,7 +168,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pad .jump{width:92px;height:92px;font:400 20px 'Lilita One',system-ui,sans-serif;border-color:var(--pink);color:var(--pink)}
 .pad .jump.on{background:var(--pink);color:#fff}
 .pad .skBtns{display:grid;grid-template-columns:repeat(2,auto);gap:6px;align-content:center}
-.pad .skBtns .skill{width:58px;height:44px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;font:400 14px 'Lilita One',system-ui,sans-serif;border-color:#4fd66a;color:#4fd66a}.pad .skBtns .skill small{font:800 11px Nunito,sans-serif;color:#3fd1ff}
+.pad .skBtns .skill{width:58px;height:44px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;font:400 14px 'Lilita One',system-ui,sans-serif;border-color:#4fd66a;color:#4fd66a}.pad .skBtns .skill .skic svg{width:20px;height:20px;display:block}
+.pad .skBtns .skill small{font:800 11px Nunito,sans-serif;color:#3fd1ff}
 .pad .skill{font:400 16px 'Lilita One',system-ui,sans-serif;border-color:#4fd66a;color:#4fd66a}.pad .skill.cool{opacity:.45}.pad .skill.on{background:#4fd66a;color:#0b1442}
 .pad .skill[hidden]{display:none}
 .help{font-size:14px;opacity:.75;margin:12px 0 0;text-align:center;text-wrap:balance}
@@ -431,6 +452,22 @@ const SKILLS=[
   {id:'fire',name:'Fireball',short:'Fire',tag:'Active',max:3,cost:15,desc:'Throw a bouncing fireball that also hurts bosses. Costs 15 stamina.'}
 ];
 const SKD=Object.fromEntries(SKILLS.map(k=>[k.id,k]));
+const SKICON={
+  jump:'<path d="M12 3v10M7 8l5-5 5 5"/><path d="M6 21c2-1.5 4 1.5 6 0s4 1.5 6 0M6 17c2-1.5 4 1.5 6 0s4 1.5 6 0"/>',
+  speed:'<path d="M13 2 5 13h6l-1 9 8-11h-6z" fill="currentColor"/>',
+  armor:'<path d="M12 2 4 5v6c0 5 3.5 9 8 11 4.5-2 8-6 8-11V5z" fill="currentColor"/><path d="m8.5 12 2.5 2.5 4.5-5" stroke="#fff"/>',
+  magnet:'<path d="M5 3h4v8a3 3 0 0 0 6 0V3h4v8a7 7 0 0 1-14 0z" fill="currentColor"/><path d="M5 7h4M15 7h4" stroke="#fff"/>',
+  luck:'<circle cx="8.5" cy="8.5" r="3.6" fill="currentColor"/><circle cx="15.5" cy="8.5" r="3.6" fill="currentColor"/><circle cx="8.5" cy="15.5" r="3.6" fill="currentColor"/><circle cx="15.5" cy="15.5" r="3.6" fill="currentColor"/><path d="M12 12l5 10"/>',
+  wings:'<path d="M12 9C9 4 4 3 2 4c1 4 3 7 7 8-3 0-5 1-6 3 3 1 7 0 9-3M12 9c3-5 8-6 10-5-1 4-3 7-7 8 3 0 5 1 6 3-3 1-7 0-9-3" fill="currentColor"/>',
+  slayer:'<path d="M14.5 3H21v6.5L10 20.5 3.5 14z" fill="currentColor"/><path d="m5 19 3-3M3 21l2-2" /><path d="m13 6 5 5" stroke="#fff"/>',
+  greed:'<path d="M3 13c0-4 4-6 9-6s8 3 8 6c0 4-4 6-9 6-3 0-5-1-6-2l-3 2 1-4z" fill="currentColor"/><path d="M19 7c1-2 3-2 3-2s0 2-2 3M17 6c0-2 1-3 1-3" /><circle cx="8" cy="12" r="1.2" fill="#fff" stroke="none"/>',
+  vamp:'<path d="M12 22c-4 0-7-3-7-7 0-4 4-6 3-11 3 2 4 4 4 6 1-1 2-3 2-4 3 2 5 5 5 9 0 4-3 7-7 7z" fill="currentColor"/><path d="M12 18.5c-1.6-1-3-2.2-3-3.6a1.5 1.5 0 0 1 3-.6 1.5 1.5 0 0 1 3 .6c0 1.4-1.4 2.6-3 3.6z" fill="#fff" stroke="none"/>',
+  dash:'<path d="m4 6 6 6-6 6M12 6l6 6-6 6"/>',
+  wave:'<circle cx="12" cy="12" r="2.5" fill="currentColor"/><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="10.5" opacity=".6"/>',
+  bubble:'<circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".25"/><circle cx="12" cy="12" r="9"/><path d="M8 8.5a4.5 4.5 0 0 1 4-2.5" stroke-linecap="round"/>',
+  fire:'<circle cx="14" cy="14" r="6" fill="currentColor"/><path d="M9 9 3 4M10 6 6 2M7 11 2 9"/><circle cx="15.5" cy="12.5" r="2" fill="#fff" stroke="none"/>'
+};
+const skSvg=id=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(SKICON[id]||'')+'</svg>';
 let SK={},GE={},xp=0,xpLvl=1,pendingLv=0,picks=null,pickT=0,pickI=0,greedAcc=0,xpAcc=0,starter=false,sta=100,drops=[];
 const ACTS=['dash','wave','bubble','fire'];
 const staMax=()=>100+(GX.sta||0);
@@ -543,7 +580,7 @@ function skHud(){
   if(box.dataset.ids!==ids.join()){
     box.dataset.ids=ids.join();box.replaceChildren();
     ids.forEach((id,i)=>{const b=document.createElement('button');b.type='button';b.className='skill';b.dataset.s=id;b.setAttribute('aria-label','Use '+SKD[id].name);
-      const nm=document.createElement('b');nm.textContent=SKD[id].short;const c=document.createElement('small');c.textContent=skCost(id);b.append(nm,c);
+      const nm=document.createElement('b');nm.className='skic';nm.innerHTML=skSvg(id);const c=document.createElement('small');c.textContent=skCost(id);b.append(nm,c);
       b.addEventListener('pointerdown',ev=>{ev.preventDefault();if(P)P.skq=id;b.classList.add('on')});
       ['pointerup','pointercancel','pointerleave'].forEach(v=>b.addEventListener(v,()=>b.classList.remove('on')));
       b.addEventListener('contextmenu',ev=>ev.preventDefault());box.append(b)});
@@ -557,14 +594,18 @@ function openPick(){
   while(opts.length<3&&pool.length){opts.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0])}
   picks=opts;const box=$('cards');box.replaceChildren();
   opts.forEach((k,i)=>{
-    const b=document.createElement('button');b.type='button';b.className='card'+(k.tag==='Active'?' act':'');
-    const tg=document.createElement('small');const l=skLvl(k.id);
-    tg.textContent=k.tag+(l?' · level '+(l+1):' · new');
-    const nm=document.createElement('b');nm.textContent=(i+1)+'. '+k.name;
-    const ds=document.createElement('span');ds.textContent=k.desc;
-    b.append(tg,nm,ds);b.addEventListener('click',()=>choose(i));box.append(b);
+    const l=skLvl(k.id),b=document.createElement('button');b.type='button';b.className='card'+(k.tag==='Active'?' act':'');b.style.setProperty('--i',i);
+    b.setAttribute('aria-label',k.name+', '+k.tag+(l?', level '+(l+1):', new')+'. '+k.desc);
+    const ck=document.createElement('span');ck.className='ck';ck.textContent=i+1;
+    const ic=document.createElement('span');ic.className='ic';ic.innerHTML=skSvg(k.id);
+    const ct=document.createElement('span');ct.className='ct';
+    const tg=document.createElement('span');tg.className='tg';tg.textContent=k.tag+(l?' · level '+(l+1):' · new');
+    const nm=document.createElement('b');nm.textContent=k.name;
+    const ds=document.createElement('span');ds.className='ds';ds.textContent=k.desc.replace(/ Costs \d+ stamina\./,'')+(k.cost?' Costs '+skCost(k.id)+' stamina.':'');
+    const pp=document.createElement('span');pp.className='pips';for(let q=0;q<k.max;q++){const d=document.createElement('i');if(q<l)d.className='on';else if(q===l)d.className='nw';pp.append(d)}
+    ct.append(tg,nm,ds,pp);b.append(ck,ic,ct);b.addEventListener('click',()=>choose(i));box.append(b);
   });
-  $('pickT').textContent=starter?'Pick your starting skill':'Level '+xpLvl+'! Pick a skill';starter=false;
+  $('pickT').textContent=starter?'Pick your starting skill':'Level '+xpLvl+'!';$('pickS').textContent=starter?'It stays with you for the whole run.':'Pick 1 of 3 skills';starter=false;
   $('pick').hidden=false;beep(660,.1,'triangle',.06);beep(880,.14,'triangle',.06);
   if(!auto)box.firstChild&&box.firstChild.focus();
 }
