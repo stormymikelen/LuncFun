@@ -1,0 +1,192 @@
+// Lunc Fun Smiley Run — Telegram game server (Cosmos-Bot)
+// No dependencies. Node 18+.
+// Serves the game, answers /play in groups, and saves scores in Telegram's native leaderboard.
+
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const TOKEN = process.env.BOT_TOKEN;                     // token from BotFather
+const GAME = process.env.GAME_SHORT_NAME || 'luncfun';   // short name given to /newgame
+const PUBLIC_URL = (process.env.PUBLIC_URL || '').replace(/\/$/, ''); // e.g. https://luncfun.onrender.com
+const PORT = +process.env.PORT || 3000;
+const MODE = (process.env.MODE || 'polling').toLowerCase(); // "polling", "webhook" or "none"
+
+if (!TOKEN || !PUBLIC_URL.startsWith('https://')) {
+  console.error('Missing settings: set BOT_TOKEN and PUBLIC_URL (https://...)');
+  process.exit(1);
+}
+
+const API = `https://api.telegram.org/bot${TOKEN}/`;
+const SECRET = crypto.createHash('sha256').update('luncfun:' + TOKEN).digest();
+const HOOK_PATH = '/tg/' + crypto.createHash('sha256').update('hook:' + TOKEN).digest('hex').slice(0, 24);
+const HOOK_SECRET = crypto.createHash('sha256').update('hooksecret:' + TOKEN).digest('hex').slice(0, 48);
+const MAX_SCORE = 2000000;          // well above what the 6 levels can give
+const LINK_TTL = 6 * 3600 * 1000;   // a game link stays valid 6 hours
+const GAME_FILE = [path.join(__dirname, 'index.html'), path.join(__dirname, 'public', 'index.html')].find(f => fs.existsSync(f));
+if (!GAME_FILE) { console.error('index.html not found next to server.js'); process.exit(1); }
+const GAME_HTML = fs.readFileSync(GAME_FILE);
+
+async function tg(method, params) {
+  const r = await fetch(API + method, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(params),
+  });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.description || 'Telegram error');
+  return j.result;
+}
+
+// ---- signed game links: the page can only post scores for the player who opened it
+const sign = d => crypto.createHmac('sha256', SECRET).update(d).digest('base64url');
+function verify(d, s) {
+  if (typeof d !== 'string' || typeof s !== 'string' || d.length > 400) return null;
+  const e = sign(d);
+  if (s.length !== e.length || !crypto.timingSafeEqual(Buffer.from(s), Buffer.from(e))) return null;
+  try {
+    const o = JSON.parse(Buffer.from(d, 'base64url').toString());
+    return Date.now() - o.t < LINK_TTL ? o : null;
+  } catch { return null; }
+}
+function gameUrl(cq) {
+  const o = { u: cq.from.id, t: Date.now() };
+  if (cq.inline_message_id) o.i = cq.inline_message_id;
+  else { o.c = cq.message.chat.id; o.m = cq.message.message_id; }
+  const d = Buffer.from(JSON.stringify(o)).toString('base64url');
+  return `${PUBLIC_URL}/?d=${d}&s=${sign(d)}`;
+}
+const target = o => (o.i ? { inline_message_id: o.i } : { chat_id: o.c, message_id: o.m });
+
+// ---- Telegram updates
+async function onUpdate(u) {
+  const msg = u.message;
+  if (msg && typeof msg.text === 'string') {
+    const cmd = msg.text.trim().split(/[\s@]/)[0].toLowerCase();
+    if (cmd === '/play' || cmd === '/game') {
+      await tg('sendGame', { chat_id: msg.chat.id, game_short_name: GAME });
+    }
+  }
+  if (u.callback_query) {
+    const cq = u.callback_query;
+    if (cq.game_short_name === GAME) {
+      await tg('answerCallbackQuery', { callback_query_id: cq.id, url: gameUrl(cq) });
+    } else {
+      await tg('answerCallbackQuery', { callback_query_id: cq.id });
+    }
+  }
+  if (u.inline_query) { // lets anyone type @YourBot in any chat to share the game
+    await tg('answerInlineQuery', {
+      inline_query_id: u.inline_query.id,
+      results: [{ type: 'game', id: 'luncfun', game_short_name: GAME }],
+      cache_time: 300,
+    });
+  }
+}
+const handle = u => onUpdate(u).catch(e => console.error('update error:', e.message));
+
+async function poll() {
+  try { await tg('deleteWebhook', {}); } catch (e) { console.error('deleteWebhook:', e.message); }
+  let offset = 0;
+  console.log('Polling Telegram for updates…');
+  for (;;) {
+    try {
+      const ups = await tg('getUpdates', { offset, timeout: 50, allowed_updates: ['message', 'callback_query', 'inline_query'] });
+      for (const u of ups) { offset = u.update_id + 1; handle(u); }
+    } catch (e) {
+      console.error('polling error:', e.message);
+      await new Promise(r => setTimeout(r, 3000));
+    }
+  }
+}
+
+// ---- HTTP server
+const lastScore = new Map(); // simple anti-spam: 1 score every 5 s per player
+function json(res, code, obj) {
+  res.writeHead(code, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(obj));
+}
+function readBody(req, limit = 4096) {
+  return new Promise((ok, ko) => {
+    let b = '';
+    req.on('data', c => { b += c; if (b.length > limit) { ko(new Error('too big')); req.destroy(); } });
+    req.on('end', () => ok(b));
+    req.on('error', ko);
+  });
+}
+
+http.createServer(async (req, res) => {
+  const url = new URL(req.url, PUBLIC_URL);
+  try {
+    if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-cache',
+        'X-Content-Type-Options': 'nosniff',
+        'Referrer-Policy': 'no-referrer',
+      });
+      return res.end(GAME_HTML);
+    }
+
+    if (req.method === 'POST' && url.pathname === '/score') {
+      const body = JSON.parse(await readBody(req));
+      const o = verify(body.d, body.s);
+      if (!o) return json(res, 403, { ok: false, error: 'Invalid or expired game link' });
+      const score = Math.floor(Number(body.score));
+      if (!Number.isFinite(score) || score < 0 || score > MAX_SCORE) return json(res, 400, { ok: false, error: 'Bad score' });
+      const now = Date.now();
+      if (now - (lastScore.get(o.u) || 0) < 5000) return json(res, 429, { ok: false, error: 'Too fast' });
+      lastScore.set(o.u, now);
+      try {
+        await tg('setGameScore', { user_id: o.u, score, ...target(o), force: false });
+        return json(res, 200, { ok: true, newBest: true });
+      } catch (e) {
+        if (/SCORE_NOT_MODIFIED/i.test(e.message)) return json(res, 200, { ok: true, newBest: false });
+        throw e;
+      }
+    }
+
+    if (req.method === 'GET' && url.pathname === '/highscores') {
+      const o = verify(url.searchParams.get('d'), url.searchParams.get('s'));
+      if (!o) return json(res, 403, { ok: false });
+      const list = await tg('getGameHighScores', { user_id: o.u, ...target(o) });
+      return json(res, 200, {
+        ok: true,
+        scores: list.map(h => ({
+          position: h.position,
+          name: [h.user.first_name, h.user.last_name].filter(Boolean).join(' ') || h.user.username || 'Player',
+          score: h.score,
+          me: h.user.id === o.u,
+        })),
+      });
+    }
+
+    if (req.method === 'POST' && MODE === 'webhook' && url.pathname === HOOK_PATH) {
+      if (req.headers['x-telegram-bot-api-secret-token'] !== HOOK_SECRET) { res.writeHead(403); return res.end(); }
+      const u = JSON.parse(await readBody(req, 1e6));
+      res.writeHead(200); res.end();
+      return handle(u);
+    }
+
+    if (url.pathname === '/health') { res.writeHead(200); return res.end('ok'); }
+    res.writeHead(404); res.end('Not found');
+  } catch (e) {
+    console.error('http error:', e.message);
+    if (!res.headersSent) json(res, 500, { ok: false, error: 'Server error' });
+  }
+}).listen(PORT, async () => {
+  console.log(`Lunc Fun game on port ${PORT} — ${PUBLIC_URL}`);
+  if (MODE === 'webhook') {
+    const setHook = () => tg('setWebhook', {
+      url: PUBLIC_URL + HOOK_PATH,
+      secret_token: HOOK_SECRET,
+      allowed_updates: ['message', 'callback_query', 'inline_query'],
+    }).then(() => console.log('Webhook set.'))
+      .catch(e => { console.error('setWebhook:', e.message, '- retrying in 30 s'); setTimeout(setHook, 30000); });
+    setHook();
+  } else if (MODE === 'polling') {
+    poll();
+  } // MODE=none: this server only serves the game and scores (Cosmos-Bot handles /play)
+  else console.log('MODE=none: not reading Telegram updates.');
+});
