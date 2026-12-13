@@ -137,7 +137,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   </div>
   <div><div class="skBtns" id="skBtns"></div><button class="jump" data-k="j" aria-label="Jump">Jump</button></div>
 </div>
-<p class="help">Keyboard: arrows or A/D to move, Space or W to jump. Hold jump to jump higher, tap it again to swim in the ocean, hold it to fly with the rocket power-up. Stomp each boss to unlock its rocket. Spiky bears can't be stomped: jump over them or zap them with Laser Eyes. Auto button or P: the smiley plays by itself (no leaderboard). Music button or M: music on or off. Pick a starting skill, then earn XP from coins, enemies and bosses: each level lets you pick 1 of 3 skills (key 1, 2 or 3). Active skills cost stamina (blue bar), which refills with every coin: use them with their buttons or keys 1 to 4 (E or Shift for the first). Every boss drops a random piece of gear, outfit or skin that your smiley wears.</p>
+<p class="help">Keyboard: arrows or A/D to move, Space or W to jump. Hold jump to jump higher, tap it again to swim in the ocean, hold it to fly with the rocket power-up. Stomp each boss to unlock its rocket. Spiky bears can't be stomped: jump over them or zap them with Laser Eyes. Auto button or P: the smiley plays by itself (no leaderboard). Music button or M: music on or off. Pick a starting skill, then earn XP from coins, enemies and bosses: each level lets you pick 1 of 3 skills (key 1, 2 or 3). Active skills cost stamina (blue bar), which refills with every coin: use them with their buttons or keys 1 to 4 (E or Shift for the first). Every boss drops a random piece of gear, outfit or skin that your smiley wears. In endless mode, random bosses attack and drop lots of loot. At the end of a run you get a poster of your smiley to download.</p>
 
 <style>
 .lb{margin-top:22px;background:var(--panel);border-radius:18px;padding:16px clamp(14px,3vw,24px);border:2px solid #ffd23f44}
@@ -159,12 +159,28 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   <p id="lbMsg">Loading the leaderboard…</p>
 </section>
 </div>
+<style>
+.poster{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:12px;background:#070d30f0}
+.poster[hidden]{display:none}
+.pbox{display:flex;flex-direction:column;align-items:center;gap:10px;max-width:520px;width:100%;text-align:center}
+.pbox img{max-width:100%;max-height:68svh;border-radius:14px;box-shadow:0 0 0 3px var(--gold),0 14px 40px #000a;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
+.pbox h2{font:400 26px/1.1 'Lilita One',system-ui,sans-serif;color:var(--gold);margin:0}
+.pbox small{min-height:1.2em;color:var(--gold);font-weight:700}
+</style>
+<div class="poster" id="poster" role="dialog" aria-modal="true" aria-labelledby="pT" hidden>
+  <div class="pbox">
+    <h2 id="pT">Your run poster</h2>
+    <img id="pimg" alt="Poster of your smiley wearing everything collected during the run, with its stats">
+    <div class="ovBtns"><button class="btn" id="pdl" type="button">Download</button><button class="btn alt" id="pclose" type="button">Close</button></div>
+    <small id="pmsg" aria-live="polite"></small>
+  </div>
+</div>
 <script src="https://telegram.org/js/games.js"></script>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
-const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
+const cv=$('cv'),stage=$('stage');let ctx=cv.getContext('2d');
 const T=32,ROWS=12,LEVELS=8;
 let W=0,H=0,scale=1,dpr=1;
 let offY=0;
@@ -196,7 +212,7 @@ let PHY=PHYS.normal,curW=0;
 function setWorld(i){curW=i;PHY=PHYS[WORLDS[i].phys]}
 
 // ---------- level generation
-function makeGen(seed){const G={g:[],w:0,ents:[],movers:[],wcol:[],signs:[],r:rng(seed),x:0,curW:0,ei:0,mi:0,lastW:0,lastBox:0};for(let y=0;y<ROWS;y++)G.g.push([]);return G}
+function makeGen(seed){const G={g:[],w:0,ents:[],movers:[],wcol:[],signs:[],r:rng(seed),x:0,curW:0,ei:0,mi:0,lastW:0,lastBox:0,nextBoss:110,arenas:[]};for(let y=0;y<ROWS;y++)G.g.push([]);return G}
 function ext(G,x){while(G.w<=x){for(let y=0;y<ROWS;y++)G.g[y].push(' ');G.wcol.push(G.curW);G.w++}}
 function gr(G,x){ext(G,x);G.g[10][x]='#';G.g[11][x]='#'}
 function put(G,y,x,c){ext(G,x);G.g[y][x]=c}
@@ -260,6 +276,7 @@ function buildLevel(n){
 }
 function genEndless(px){
   while(G.x<px/T+40){
+    if(G.x>=G.nextBoss){const a0=G.x;for(let i=0;i<24;i++)gr(G,a0+i);G.arenas.push({x0:a0,n:Math.min(8,1+a0/140),done:false});G.x=a0+24;G.nextBoss=G.x+140+Math.floor(G.r()*90);continue}
     const wi=Math.floor(G.x/90)%LEVELS,n=Math.min(8,1+G.x/140);
     if(wi!==G.lastW){G.signs.push({x:G.x,wi});G.lastW=wi}
     segment(G,n,wi);
@@ -381,7 +398,7 @@ const GEAR=[
   {id:'gold',name:'Golden Skin',r:2,skin:1,desc:'A shiny gold skin. +20% LUNC.'},
   {id:'diamond',name:'Diamond Skin',r:2,skin:1,desc:'A crystal skin. Survive one more hit in each world.'}
 ];
-let geOrder=[];
+let geOrder=[],bossKills=0;
 const skinOf=()=>{for(let i=geOrder.length-1;i>=0;i--)if(GD[geOrder[i]].skin)return geOrder[i];return null};
 const hatOf=()=>{for(let i=geOrder.length-1;i>=0;i--)if(['crown','helmet','solar'].includes(geOrder[i]))return geOrder[i];return null};
 const RAR=[{n:'Common',c:'#c0c8e0'},{n:'Rare',c:'#3fd1ff'},{n:'Epic',c:'#ff5dff'}];
@@ -394,7 +411,7 @@ function gainGear(g){
 }
 function gearHud(){const n=Object.values(GE).reduce((a,b)=>a+b,0);$('hGear').hidden=!n;$('gearN').textContent=n}
 const gearList=()=>Object.keys(GE).map(id=>GD[id].name+(GE[id]>1?' x'+GE[id]:'')).join(', ');
-function resetRun(){SK={acts:{}};GE={};geOrder=[];xp=0;xpLvl=1;pendingLv=0;greedAcc=0;xpAcc=0;starter=false;sta=100;drops=[];xpHud();skHud();staHud();gearHud()}
+function resetRun(){SK={acts:{}};GE={};geOrder=[];bossKills=0;xp=0;xpLvl=1;pendingLv=0;greedAcc=0;xpAcc=0;starter=false;sta=100;drops=[];xpHud();skHud();staHud();gearHud()}
 function starterPick(){pendingLv=1;starter=true}
 const xpNeed=()=>10+xpLvl*8;
 function addXP(n){const xb=.3*(GE.crown||0)+.1*(GE.shades||0)+.1*(GE.neon||0);if(xb){xpAcc+=n*xb;n+=Math.floor(xpAcc);xpAcc-=Math.floor(xpAcc)}xp+=n;let up=false;while(xp>=xpNeed()){xp-=xpNeed();xpLvl++;pendingLv++;up=true}if(up&&P){banner=70;bannerTxt='LEVEL UP!';spark(P.x+13,P.y,'#4fd66a',20)}xpHud()}
@@ -468,7 +485,7 @@ function begin(){
 }
 function loadLevel(n){
   mode='story';lvlN=n;G=buildLevel(n);setWorld(n-1);startCoins=coins;startBurned=burned;
-  boss={x:G.bx1-64,y:9*T-30,w:60,h:56,vx:0,vy:0,dir:-1,sp:.9+.15*n,hp:3+Math.floor((n-1)/2),n,bt:WORLDS[n-1].bt,charge:0,inv:0,t:0,on:false,dead:0,awake:false,x0:G.bx0,x1:G.bx1};boss.max=boss.hp;
+  boss={x:G.bx1-64,y:9*T-30,w:60,h:56,vx:0,vy:0,dir:-1,sp:.9+.15*n,hp:3+Math.floor((n-1)/2),n,bt:WORLDS[n-1].bt,wi:n-1,charge:0,inv:0,t:0,on:false,dead:0,awake:false,x0:G.bx0,x1:G.bx1};boss.max=boss.hp;
   rocket={x:G.rx*T,y:8*T,vy:0,fly:false};begin();banner=150;bannerTxt=`World ${n}: ${WORLDS[n-1].name}`;
 }
 function startEndless(){
@@ -654,9 +671,9 @@ function die(){
   setTimeout(()=>{
     if(mode==='endless'){
       if(!autoUsed&&dist>bestD){bestD=dist;try{localStorage.setItem('luncfun-bestd',bestD)}catch(e){}}hud();
-      show('Run over',`You ran ${dist} m, reached ${WORLDS[curW].name} and grabbed ${fmt(coins)} LUNC.`,[['Run again',startEndless],['Story mode',newGame]],false);
+      show('Run over',`You ran ${dist} m, reached ${WORLDS[curW].name} and grabbed ${fmt(coins)} LUNC.`,[['Run again',startEndless],['Story mode',newGame],['My poster',()=>{ov.hidden=false;showPoster(lastTitle)}]],false);lastTitle=`Endless run: ${dist} m`;showPoster(lastTitle);
     }else if(lives>0)show('Ouch!',`The smiley took a hit. ${lives} ${lives>1?'lives':'life'} left.`,[['Try again',()=>{coins=startCoins;burned=startBurned;loadLevel(lvlN)}]],false);
-    else{saveBest();show('Game over',`You collected ${fmt(coins)} LUNC and burned ${burned} enemies. The bears won this time.`,[['Play again',newGame],['Endless run',startEndless]],true)}
+    else{saveBest();lastTitle='Game over in '+WORLDS[curW].name;show('Game over',`You collected ${fmt(coins)} LUNC and burned ${burned} enemies. The bears won this time.`,[['Play again',newGame],['Endless run',startEndless],['My poster',()=>{ov.hidden=false;showPoster(lastTitle)}]],true);showPoster(lastTitle)}
   },1000);
 }
 function finishLevel(){
@@ -664,18 +681,81 @@ function finishLevel(){
   state='done';stopSong();P.hidden=true;rocket.fly=true;[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle',.06),i*120));
   setTimeout(()=>{
     if(lvlN<LEVELS)show(`World ${lvlN} complete!`,`${fmt(coins)} LUNC in the wallet so far. Next stop: ${WORLDS[lvlN].name}.${Object.keys(GE).length?' Gear: '+gearList()+'.':''}`,[['Next world',()=>loadLevel(lvlN+1)]],false);
-    else{saveBest();show('LUNC reached the Moon!',`Well done! ${fmt(coins)} LUNC collected and ${burned} enemies burned across 8 worlds. Lunc Fun forever.`,[['Play again',newGame],['Endless run',startEndless]],true)}
+    else{saveBest();lastTitle='Reached the Moon!';show('LUNC reached the Moon!',`Well done! ${fmt(coins)} LUNC collected and ${burned} enemies burned across 8 worlds. Lunc Fun forever.`,[['Play again',newGame],['Endless run',startEndless],['My poster',()=>{ov.hidden=false;showPoster(lastTitle)}]],true);showPoster(lastTitle)}
   },1600);
 }
 function saveBest(){if(!autoUsed&&coins>best){best=coins;try{localStorage.setItem('luncfun-best',best)}catch(e){}}hud()}
+function spawnBoss(a){
+  const wi=Math.floor(Math.random()*LEVELS),n=Math.max(1,Math.round(a.n));
+  boss={x:(a.x0+17)*T,y:9*T-30,w:60,h:56,vx:0,vy:0,dir:-1,sp:.9+.15*n,hp:3+Math.floor((n-1)/2),n,bt:WORLDS[wi].bt,wi,charge:0,inv:0,t:0,on:false,dead:0,awake:false,x0:(a.x0+2)*T,x1:(a.x0+22)*T,endless:1};
+  boss.max=boss.hp;S.boss=boss;
+}
 function endlessTick(){
   genEndless(P.x);
   const d=Math.max(dist,Math.floor(P.x/T));if(d!==dist){dist=d;hud()}
   const wi=G.wcol[Math.floor((P.x+13)/T)]||0;if(wi!==curW){setWorld(wi);banner=150;bannerTxt=WORLDS[wi].name;playSong(WORLDS[wi].song)}
+  for(const a of G.arenas)if(!a.done&&!boss&&P.x>(a.x0-6)*T){a.done=true;spawnBoss(a)}
+  if(boss&&!boss.dead&&P.x>boss.x1+12*T){boss=null;S.boss=null;proj.length=0;playSong(WORLDS[curW].song)}
+  if(boss&&boss.dead>90){boss=null;S.boss=null}
   if(tick%120===0){const lim=P.x-24*T;for(let i=bears.length;i--;)if(bears[i].x<lim)bears.splice(i,1);for(let i=movers.length;i--;)if(movers[i].x0+movers[i].w<lim&&P.ride!==movers[i])movers.splice(i,1)}
 }
 
-const ov=$('ov');let endRun=null;
+const ov=$('ov');let endRun=null,lastTitle='';
+// ---------- end-of-run poster
+let posterBlob=null,posterUrl=null,dlNS=null;
+(async()=>{try{if(window.claude&&window.claude.use)dlNS=await window.claude.use('downloads')}catch(e){}})();
+function chipRow(x,items,y,font,maxY){
+  x.font=font;let cx=60;const h=42;
+  for(let i=0;i<items.length;i++){let[txt,col]=items[i];let w=x.measureText(txt).width+30;if(cx+w>1020){cx=60;y+=h+10}
+    if(y+h>maxY-h-10&&i<items.length-1&&cx+w+150>1020){txt='+'+(items.length-i)+' more';col='#f4f1ff';w=x.measureText(txt).width+30;i=items.length}
+    x.fillStyle='#0b1442d9';x.beginPath();x.roundRect?x.roundRect(cx,y,w,h,21):x.rect(cx,y,w,h);x.fill();x.strokeStyle=col;x.lineWidth=3;x.stroke();
+    x.fillStyle=col;x.textAlign='left';x.textBaseline='middle';x.fillText(txt,cx+15,y+h/2+1);cx+=w+10}
+  return y+h;
+}
+function makePoster(title){
+  const Wd=WORLDS[curW],PW=1080,PH=1350,c=document.createElement('canvas');c.width=PW;c.height=PH;const x=c.getContext('2d');
+  const F="'Lilita One',system-ui,sans-serif",FN="800 23px Nunito,system-ui,sans-serif";
+  const g=x.createLinearGradient(0,0,0,PH);g.addColorStop(0,Wd.sky[0]);g.addColorStop(.6,Wd.sky[1]);g.addColorStop(1,Wd.sky[2]);x.fillStyle=g;x.fillRect(0,0,PW,PH);
+  x.fillStyle='#fff';for(const s of stars){x.globalAlpha=.25+.3*s.s/2.5;x.fillRect(s.x*PW,s.y*PH*.75,s.r*2,s.r*2)}x.globalAlpha=1;
+  if(Wd.orb){const[oc,,ox]=Wd.orb;x.fillStyle=oc;x.globalAlpha=.85;x.beginPath();x.arc(PW*(ox>.5?.84:.16),560,96,0,7);x.fill();x.globalAlpha=1}
+  x.fillStyle=Wd.hills[0];x.beginPath();x.moveTo(0,PH);for(let i=0;i<=PW;i+=20)x.lineTo(i,870-Math.sin(i*.006)*50-Math.sin(i*.017)*20);x.lineTo(PW,PH);x.fill();
+  x.fillStyle=Wd.gnd[0];x.fillRect(0,990,PW,PH-990);x.fillStyle=Wd.gnd[1];for(let i=0;i<PW;i+=64)x.fillRect(i+6,1020,52,52);x.fillStyle=Wd.top;x.fillRect(0,990,PW,18);
+  const shadowText=(t,y,font,col)=>{x.font=font;x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle='#0b1442';x.fillText(t,PW/2+4,y+6);x.fillStyle=col;x.fillText(t,PW/2,y)};
+  shadowText('LUNC FUN',128,'100px '+F,'#ffd23f');shadowText('SMILEY RUN',214,'80px '+F,'#f4f1ff');shadowText(title,282,'46px '+F,'#ff5d8f');
+  const stats=[[fmt(coins),'LUNC'],[String(burned),'burned'],['Lv '+xpLvl,'level'],[String(bossKills),'bosses']];
+  stats.forEach(([v,l],i)=>{const bx=60+i*245,bw=225;x.fillStyle='#0b1442cc';x.beginPath();x.roundRect?x.roundRect(bx,318,bw,112,20):x.rect(bx,318,bw,112);x.fill();
+    x.textAlign='center';x.fillStyle='#ffd23f';x.font=(v.length>8?'38px ':'48px ')+F;x.fillText(v,bx+bw/2,380);x.fillStyle='#f4f1ff';x.font='600 26px Nunito,system-ui,sans-serif';x.fillText(l,bx+bw/2,416)});
+  const oldCtx=ctx,oldPHY=PHY,oldGE=GE,oldOrder=geOrder;ctx=x;PHY=PHYS.normal;
+  const pz={x:0,y:0,w:26,h:26,vx:1.6,vy:0,on:true,face:1,dead:false,hidden:false,jet:0,shield:0,mag:0,wing:0,laser:0,turbo:0,x2:0,inv:0,dash:0};
+  try{
+    x.save();x.translate(PW/2,965);x.scale(12,12);x.translate(-13,-26);drawSmiley(pz);x.restore();
+    const skins=['neon','gold','diamond'].filter(k=>oldGE[k]);
+    if(skins.length>1){x.fillStyle='#f4f1ff';x.font='600 26px Nunito,system-ui,sans-serif';x.textAlign='left';x.fillText('Skins collected',60,480);
+      skins.forEach((k,i)=>{GE={};GE[k]=1;geOrder=[k];x.save();x.translate(90+i*110,600);x.scale(3.2,3.2);x.translate(-13,-26);drawSmiley(Object.assign({},pz,{vx:0}));x.restore()})}
+  }finally{ctx=oldCtx;PHY=oldPHY;GE=oldGE;geOrder=oldOrder}
+  let y=1030;const maxY=PH-46;
+  const sk=Object.keys(SK).filter(k=>k!=='acts'&&SK[k]).map(k=>[SKD[k].name+(SK[k]>1?' '+SK[k]:''),'#4fd66a']).concat(actList().map(k=>[SKD[k].name+(SK.acts[k]>1?' '+SK.acts[k]:''),'#ff5d8f']));
+  if(sk.length)y=chipRow(x,sk,y,FN,maxY)+12;
+  const gr=Object.keys(GE).map(k=>[GD[k].name+(GE[k]>1?' x'+GE[k]:''),RAR[GD[k].r].c]);
+  if(gr.length&&y<maxY-52)y=chipRow(x,gr,y,FN,maxY);
+  if(!sk.length&&!gr.length){x.fillStyle='#f4f1ff';x.font=FN;x.textAlign='center';x.fillText('No skills or gear this time. Try again!',PW/2,1120)}
+  x.fillStyle='#0b1442cc';x.fillRect(0,PH-46,PW,46);x.fillStyle='#ffd23f';x.font='600 24px Nunito,system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
+  x.fillText('Lunc Fun Smiley Run · stormymikelen.github.io/LuncFun',PW/2,PH-23);
+  return c;
+}
+function showPoster(title){
+  try{
+    const c=makePoster(title);
+    c.toBlob(b=>{if(!b)return;posterBlob=b;if(posterUrl)URL.revokeObjectURL(posterUrl);posterUrl=URL.createObjectURL(b);$('pimg').src=posterUrl;$('pmsg').textContent='';$('poster').hidden=false;$('pdl').focus()},'image/png');
+  }catch(e){}
+}
+$('pclose').addEventListener('click',()=>{$('poster').hidden=true;const f=$('ovBtns').firstChild;if(f&&f.focus)f.focus()});
+$('pdl').addEventListener('click',async()=>{
+  const m=$('pmsg');if(!posterBlob)return;
+  if(dlNS){try{await dlNS.save({filename:'lunc-fun-smiley-run.png',data:posterBlob});m.textContent='Saved!'}catch(e){m.textContent=e&&e.code==='declined'?'':'Download is not available here: long-press the poster to save it.'}return}
+  try{const a=document.createElement('a');a.href=posterUrl;a.download='lunc-fun-smiley-run.png';document.body.append(a);a.click();a.remove();m.textContent='Download started. On a phone, you can also long-press the poster.'}
+  catch(e){m.textContent='Long-press the poster to save it.'}
+});
 function show(t,p,btns,sub){
   $('ovT').textContent=t;$('ovP').textContent=p;
   const box=$('ovBtns');box.replaceChildren();
@@ -832,9 +912,16 @@ function step(){
       const k=e[0];
       if(k==='jump'){beep(520,.09);beep(780,.07)}
       else if(k==='stomp'||k==='burn'||k==='zap'){const b=e[1];burned++;addXP(b.minion?3:8);if(SK.vamp&&burned%20===0){lives++;say(P.x+13,P.y-24,'+1 LIFE','#ff5d8f')}spark(b.x+14,b.y+10,k==='burn'?'#5fd4ff':k==='zap'?'#ff3355':'#ff8a3d',14);say(b.x+14,b.y-4,b.fly?'NO FUD !':b.hop?'NO RUG !':b.bat?'NO SHORTS !':'BURN !','#ff5d8f');beep(300,.08);beep(600,.1,'triangle');hud()}
-      else if(k==='wake'){playSong('boss');banner=150;bannerTxt=WORLDS[curW].boss+' appears!';beep(160,.3,'sawtooth',.05);setTimeout(()=>beep(120,.4,'sawtooth',.05),200)}
+      else if(k==='wake'){playSong('boss');banner=150;bannerTxt=WORLDS[boss&&boss.wi!=null?boss.wi:curW].boss+(mode==='endless'?' attacks! Beat it for loot':' appears!');beep(160,.3,'sawtooth',.05);setTimeout(()=>beep(120,.4,'sawtooth',.05),200)}
       else if(k==='bossHit'){const B=e[1];addXP(15);shake=10;spark(B.x+30,B.y+10,'#ffd23f',20);say(B.x+30,B.y-12,B.hp>0?B.hp+' to go!':'','#ffd23f');beep(200,.12,'square',.06);beep(400,.15,'triangle')}
-      else if(k==='bossDead'){const B=e[1];addXP(50);addSta(40);drops.push({x:B.x+20,y:B.y,vy:-7,t:0,g:rollGear()});stopSong();shake=20;burned+=5;coins+=20;spark(B.x+30,B.y+20,'#ff8a3d',40);spark(B.x+30,B.y+20,'#ffd23f',30);say(B.x+30,B.y-20,'BOSS BURNED! +20 000','#ffd23f');[392,523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle',.06),i*90));hud()}
+      else if(k==='bossDead'){const B=e[1];addXP(50);addSta(40);bossKills++;
+        if(mode==='endless'){
+          for(let i=0;i<3;i++)drops.push({x:B.x+8+i*14,y:B.y,vy:-6-i,t:-i*12,g:rollGear()});
+          const cx=Math.floor((B.x+30)/T);for(let i=0;i<16;i++){const tx=cx-5+Math.floor(Math.random()*11),ty=5+Math.floor(Math.random()*4);if(G.g[ty][tx]===' ')G.g[ty][tx]='o'}
+          for(let i=0;i<2;i++){const tx=cx-2+i*4;if(G.g[8][tx]===' ')G.g[8][tx]=ITEMS[Math.floor(Math.random()*ITEMS.length)]}
+          setTimeout(()=>{if(state==='play'&&mode==='endless')playSong(WORLDS[curW].song)},2600);
+        }else drops.push({x:B.x+20,y:B.y,vy:-7,t:0,g:rollGear()});
+        stopSong();shake=20;burned+=5;coins+=20;spark(B.x+30,B.y+20,'#ff8a3d',40);spark(B.x+30,B.y+20,'#ffd23f',30);say(B.x+30,B.y-20,mode==='endless'?'BOSS BURNED! LOOT!':'BOSS BURNED! +20 000','#ffd23f');[392,523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle',.06),i*90));hud()}
       else if(k==='throw')beep(140,.1,'square',.03);
       else if(k==='roar'){shake=Math.max(shake,5);beep(90,.25,'sawtooth',.05)}
       else if(k==='quake'){shake=Math.max(shake,8);beep(80,.2,'sawtooth',.05)}
@@ -1082,7 +1169,7 @@ function drawCloudBoss(B,d){
 }
 function drawBoss(B){
   if(B.dead>60)return;
-  const Wd=WORLDS[curW],d=B.dir;
+  const Wd=WORLDS[B.wi!=null?B.wi:curW],d=B.dir;
   ctx.save();ctx.translate(B.x+B.w/2,B.y+B.h);
   if(B.dead){ctx.scale(1+B.dead*.02,Math.max(.1,1-B.dead*.03));ctx.globalAlpha=Math.max(0,1-B.dead/60)}
   else if(B.inv>0&&tick%8<4)ctx.globalAlpha=.45;
@@ -1213,7 +1300,7 @@ function draw(t){
   if(boss&&boss.awake&&!boss.dead&&state==='play'){
     const bw=Math.min(260,W*.55),bx=Math.max(16,Math.min((W-bw)/2,W-bw-130)),by=H-34;
     ctx.fillStyle='#0b1442d9';rr(bx-8,by-22,bw+16,40,10);ctx.fill();
-    ctx.fillStyle='#ffd23f';ctx.font="14px 'Lilita One',sans-serif";ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(Wd.boss,bx+bw/2,by-10);
+    ctx.fillStyle='#ffd23f';ctx.font="14px 'Lilita One',sans-serif";ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(WORLDS[boss.wi!=null?boss.wi:curW].boss,bx+bw/2,by-10);
     ctx.fillStyle='#ffffff22';rr(bx,by,bw,8,4);ctx.fill();ctx.fillStyle='#ff5d8f';rr(bx,by,bw*boss.hp/boss.max,8,4);ctx.fill();
   }
   if(banner>0&&state==='play'){banner--;ctx.globalAlpha=Math.min(1,banner/30);
