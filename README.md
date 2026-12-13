@@ -52,12 +52,12 @@ Un bot Telegram ne peut avoir qu'un seul programme qui lit ses messages, en poll
 - Les liens de jeu sont signés et valables 6 heures : un joueur ne peut envoyer un score que pour lui-même.
 - Le jeu tourne dans le navigateur, donc un tricheur doué pourrait envoyer un faux score. Le serveur bloque les valeurs impossibles et limite les envois (1 toutes les 5 s). Pour un classement « pour le fun », ça suffit. N'associe pas de vraies récompenses en LUNC à ce classement sans contrôle supplémentaire.
 
-## Mentions légales et données
+## Legal and privacy
 
-Le jeu affiche un écran « Legal & privacy » (lien sur l'écran d'accueil) :
+The game shows a "Legal & privacy" screen (link on the title screen):
 
-- jeu gratuit de fans, pour adultes (18+), sans achat, sans pub, sans paiement ;
-- les « LUNC », objets, skins et entrées du Dex sont des points fictifs sans valeur, non transférables et non échangeables : ce ne sont pas des crypto-actifs ;
-- aucune récompense, aucun airdrop, aucun gain promis ; pas de mise, donc pas de jeu d'argent ;
-- aucun conseil financier ni offre de crypto-actifs ; pas d'affiliation avec Terraform Labs, Telegram ou une plateforme d'échange ;
-- données : pas de compte, pas de traceur, pas de cookie d'analyse, pas de police Google chargée ; la progression reste dans le navigateur du joueur ; le score de l'histoire est envoyé à Telegram pour le classement natif ; le serveur n'a pas de base de données (il garde seulement 5 secondes en mémoire l'heure du dernier score, contre le spam).
+- free fan game for adults (18+), with no purchases, no ads and no payments;
+- in-game "LUNC", items, skins and Dex entries are fictional points with no value; they cannot be transferred or exchanged and are not crypto-assets;
+- no reward, airdrop or prize is promised; there is no stake, so it is not a gambling game;
+- no financial advice and no offer of crypto-assets; not affiliated with Terraform Labs, Telegram or any exchange;
+- data: no account, no trackers, no analytics cookies and no Google Fonts; progress stays in the player's browser; the story score is sent to Telegram for its native leaderboard; the server has no database (it only keeps the time of the last score in memory for 5 seconds to block spam).
