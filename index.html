@@ -38,9 +38,10 @@ h1 span{color:var(--ink)}
 }
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hud{position:absolute;top:12px;left:6px;right:46px;display:flex;gap:4px;flex-wrap:wrap;pointer-events:none}
+.hpp b{color:#ff5d8f}.hpp.low{animation:hplow .6s infinite alternate}@keyframes hplow{to{background:#ff335599}}
 .bars{position:absolute;top:0;left:0;right:0;display:flex;flex-direction:column;gap:1px;pointer-events:none}
 .bars>i{display:block;height:4px;background:#0b144299}.bars>i[hidden]{display:none}
-.bars i i{display:block;height:100%;width:0;transition:width .2s}.bxp i{background:#4fd66a}.bst i{background:#3fd1ff;width:100%}
+.bars i i{display:block;height:100%;width:0;transition:width .2s}.bxp i{background:#4fd66a}.bars>i.bhp{height:7px}.bhp i{background:#ff5d8f;width:100%}.bst i{background:#3fd1ff;width:100%}
 .ovBest{color:var(--gold);font-weight:800}
 .pill{background:#0b1442cc;border:1.5px solid #ffd23f55;border-radius:99px;padding:1px 9px;font-weight:800;font-size:13px;line-height:1.45;white-space:nowrap}
 .pill svg{vertical-align:-1px}
@@ -155,13 +156,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <span class="pill"><span id="hL">World</span> <b id="hLvl">1-1</b></span>
     <span class="pill"><b id="hCoin">0</b> LUNC</span>
     <span class="pill" aria-label="Lives"><svg width="12" height="11" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21 2.5 11.5A6 6 0 0 1 12 4a6 6 0 0 1 9.5 7.5z" fill="#ff5d8f"/></svg> <b id="hLife">3</b></span>
+    <span class="pill hpp" id="hHpWrap" aria-label="Health">HP <b id="hHp">100</b></span>
     <span class="pill">Lv <b id="hXp">1</b></span>
     <span class="pill opt">Burned <b id="hBurn">0</b></span>
     <span class="pill opt" id="hSk" hidden></span>
     <span class="pill opt" id="hGear" hidden>Gear <b id="gearN">0</b></span>
     <span class="pill" id="hPow" hidden></span>
   </div>
-  <div class="bars" aria-hidden="true"><i class="bxp"><i id="xpFill"></i></i><i class="bst" id="hSt" hidden><i id="stFill"></i></i></div>
+  <div class="bars" aria-hidden="true"><i class="bhp"><i id="hpFill"></i></i><i class="bxp"><i id="xpFill"></i></i><i class="bst" id="hSt" hidden><i id="stFill"></i></i></div>
   <button class="wrBtn" id="wrBtn" type="button" aria-label="Wardrobe: change what your smiley wears" title="Wardrobe (I)" hidden><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7a2 2 0 1 1 2-2c0 1.2-2 1.6-2 3l9 6.5c.8.6.4 1.5-.5 1.5h-17c-.9 0-1.3-.9-.5-1.5L12 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><b id="wrN">0</b></button>
   <button class="autoBtn" id="autoBtn" type="button" aria-pressed="false">Auto</button>
   <button class="muteBtn" id="muteBtn" type="button" aria-pressed="true" aria-label="Music on"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/><path class="slash" d="M3 3l18 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
@@ -213,7 +215,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   </div>
   <div><div class="skBtns" id="skBtns"></div><button class="jump" data-k="j" aria-label="Jump">Jump</button></div>
 </div>
-<p class="help">Keyboard: arrows or A/D to move, Space or W to jump. Hold jump to jump higher, tap it again to swim in the ocean, hold it to fly with the rocket power-up. Each world has 2 levels; stomp the boss of the second one to unlock its rocket. Spiky bears can't be stomped: jump over them or zap them with Laser Eyes. Auto button or P: the smiley plays by itself and moves on to the next world on its own (no leaderboard). Music button or M: music on or off. Hanger button or I: wardrobe, change what your smiley wears with the items found in this run (the game pauses). Pick a starting skill, then earn XP from coins, enemies and bosses: each level lets you pick 1 of 3 skills (key 1, 2 or 3). Active skills cost stamina (blue bar), which refills with every coin: use them with their buttons or keys 1 to 4 (E or Shift for the first). Every boss drops a random piece of gear, outfit or skin that your smiley wears. In endless mode, random bosses attack and drop lots of loot, including legendary items you can only get there. Every item you find is kept in your Dex. At the end of a run you get a poster of your smiley, and a square Telegram avatar, to download.</p>
+<p class="help">Keyboard: arrows or A/D to move, Space or W to jump. Hold jump to jump higher, tap it again to swim in the ocean, hold it to fly with the rocket power-up. Each world has 2 levels; stomp the boss of the second one to unlock its rocket. Hits cost health (red bar at the top); you lose a life only when it is empty or when you fall in a pit. Coins heal a little, beating a boss heals half. Spiky bears can't be stomped: jump over them or zap them with Laser Eyes. Auto button or P: the smiley plays by itself and moves on to the next world on its own (no leaderboard). Music button or M: music on or off. Hanger button or I: wardrobe, change what your smiley wears with the items found in this run (the game pauses). Pick a starting skill, then earn XP from coins, enemies and bosses: each level lets you pick 1 of 3 skills (key 1, 2 or 3). Active skills cost stamina (blue bar), which refills with every coin: use them with their buttons or keys 1 to 4 (E or Shift for the first). Every boss drops a random piece of gear, outfit or skin that your smiley wears. In endless mode, random bosses attack and drop lots of loot, including legendary items you can only get there. Every item you find is kept in your Dex. At the end of a run you get a poster of your smiley, and a square Telegram avatar, to download.</p>
 
 <style>
 .lb{margin-top:22px;background:var(--panel);border-radius:18px;padding:16px clamp(14px,3vw,24px);border:2px solid #ffd23f44}
@@ -523,7 +525,7 @@ function setMusic(on){
 const SKILLS=[
   {id:'jump',name:'Spring Legs',tag:'Passive',max:3,desc:'Jump higher.'},
   {id:'speed',name:'Swift Feet',tag:'Passive',max:3,desc:'Run faster.'},
-  {id:'armor',name:'Iron Skin',tag:'Passive',max:3,desc:'Survive one more hit in each world.'},
+  {id:'armor',name:'Iron Skin',tag:'Passive',max:3,desc:'+25 max health.'},
   {id:'magnet',name:'Coin Sense',tag:'Passive',max:2,desc:'Pull nearby coins to you.'},
   {id:'luck',name:'Lucky Smiley',tag:'Passive',max:2,desc:'Power-ups last 40% longer.'},
   {id:'wings',name:'Angel Wings',tag:'Passive',max:1,desc:'Double jump, forever.'},
@@ -544,7 +546,7 @@ const BOOSTS=[
   {id:'b_regen',name:'Second Wind',tag:'Boost',fx:{regen:1},desc:'Stamina refills a bit by itself.'},
   {id:'b_speed',name:'Fast Track',tag:'Boost',max:5,fx:{speed:.03},desc:'Run 3% faster.'},
   {id:'b_jump',name:'Bouncy',tag:'Boost',max:5,fx:{jump:.02},desc:'Jump 2% higher.'},
-  {id:'b_armor',name:'Thick Skin',tag:'Boost',max:3,fx:{armor:1},desc:'Survive one more hit in each world.'},
+  {id:'b_armor',name:'Thick Skin',tag:'Boost',max:3,fx:{armor:1},desc:'+25 max health.'},
   {id:'b_life',name:'Extra Life',tag:'Boost',fx:{life:1},desc:'+1 life right now.'}
 ];
 const BD=Object.fromEntries(BOOSTS.map(b=>[b.id,b]));let BS={};
@@ -576,6 +578,12 @@ const skSvg=id=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 let SK={},GE={},xp=0,xpLvl=1,pendingLv=0,picks=null,pickT=0,pickI=0,greedAcc=0,xpAcc=0,starter=false,sta=100,drops=[];
 const ACTS=['dash','wave','bubble','fire'];
 const staMax=()=>100+(GX.sta||0);
+const hpMax=()=>100+25*((SK.armor||0)+(GX.armor||0));
+const DMG={enemy:25,spiky:30,fire:35,proj:20,spike:30,boss:35};
+function dmgOf(src){let m=DIFF===0?.7:DIFF===2?1.3:1;if(mode==='endless')m=1+.08*(dangerOf(dist)-1);return Math.max(5,Math.round((DMG[src]||25)*m))}
+let hpShow=0;
+function hpHud(){if(!P)return;const f=Math.max(0,P.hp/hpMax());$('hpFill').style.width=(f*100)+'%';$('hpFill').style.background=f>.5?'#ff5d8f':f>.25?'#ff8a3d':'#ff3355';$('hHpWrap').classList.toggle('low',f<=.25);$('hHp').textContent=Math.ceil(P.hp);$('hHpWrap').title='Health '+Math.ceil(P.hp)+' / '+hpMax()}
+function heal(n){if(!P||P.dead)return;const o=P.hp;P.hp=Math.min(hpMax(),P.hp+n);if(P.hp>o)hpHud()}
 const skCost=id=>Math.round(SKD[id].cost*Math.pow(.85,((SK.acts&&SK.acts[id])||1)-1));
 const actList=()=>Object.keys(SK.acts||{});
 function addSta(n){sta=Math.min(staMax(),sta+n);staHud()}
@@ -603,15 +611,15 @@ const GEAR=[
   {id:'solar',name:'Solar Cap',r:1,slot:'hat',fx:{regen:1},desc:'Stamina refills by itself.'},
   {id:'tophat',name:'Top Hat',r:1,slot:'hat',tint:1,fx:{lunc:.15},desc:'+15% LUNC from coins.'},
   {id:'cowboy',name:'Cowboy Hat',r:0,slot:'hat',tint:1,fx:{speed:.05},desc:'Run 5% faster.'},
-  {id:'viking',name:'Viking Helmet',r:2,slot:'hat',fx:{armor:1},desc:'Survive one more hit in each world.'},
+  {id:'viking',name:'Viking Helmet',r:2,slot:'hat',fx:{armor:1},desc:'+25 max health.'},
   {id:'wizard',name:'Wizard Hat',r:1,slot:'hat',tint:1,fx:{pow:.25},desc:'Power-ups last 25% longer.'},
   {id:'phones',name:'Headphones',r:0,slot:'hat',tint:1,fx:{xp:.1},desc:'+10% XP.'},
   {id:'halo',name:'Angel Halo',r:2,slot:'hat',fx:{life:1,xp:.1},desc:'+1 life and +10% XP.'},
-  {id:'gloves',name:'Diamond Hands',r:2,slot:'hands',fx:{armor:1},desc:'Survive one more hit in each world.'},
+  {id:'gloves',name:'Diamond Hands',r:2,slot:'hands',fx:{armor:1},desc:'+25 max health.'},
   {id:'boxing',name:'Boxing Gloves',r:1,slot:'hands',tint:1,fx:{coinSta:2},desc:'Coins give more stamina.'},
   {id:'neon',name:'Neon Skin',r:1,slot:'skin',skin:1,fx:{xp:.1},desc:'A glowing pink skin. +10% XP.'},
   {id:'gold',name:'Golden Skin',r:2,slot:'skin',skin:1,fx:{lunc:.2},desc:'A shiny gold skin. +20% LUNC.'},
-  {id:'diamond',name:'Diamond Skin',r:2,slot:'skin',skin:1,fx:{armor:1},desc:'A crystal skin. Survive one more hit in each world.'},
+  {id:'diamond',name:'Diamond Skin',r:2,slot:'skin',skin:1,fx:{armor:1},desc:'A crystal skin. +25 max health.'},
   {id:'lava',name:'Lava Skin',r:1,slot:'skin',skin:1,fx:{lunc:.1},desc:'A molten skin. +10% LUNC.'},
   {id:'galaxy',name:'Galaxy Skin',r:2,slot:'skin',skin:1,fx:{xp:.2},desc:'A starry skin. +20% XP.'},
   {id:'rainbow',name:'Rainbow Skin',r:1,slot:'skin',skin:1,fx:{sta:30},desc:'A rainbow skin. +30 max stamina.'},
@@ -620,14 +628,14 @@ const GEAR=[
   {id:'camo',name:'Camo Skin',r:0,slot:'skin',skin:1,fx:{speed:.04},desc:'A camouflage skin. Run a bit faster.'},
   {id:'pirate',name:'Pirate Hat',r:3,endless:1,slot:'hat',fx:{lunc:.2},desc:'+20% LUNC from coins.'},
   {id:'party',name:'Party Hat',r:3,endless:1,slot:'hat',tint:1,fx:{xp:.2},desc:'+20% XP.'},
-  {id:'astro',name:'Astronaut Helmet',r:3,endless:1,slot:'hat',fx:{armor:1},desc:'Survive one more hit in each world.'},
+  {id:'astro',name:'Astronaut Helmet',r:3,endless:1,slot:'hat',fx:{armor:1},desc:'+25 max health.'},
   {id:'visor',name:'Cyber Visor',r:3,endless:1,slot:'eyes',fx:{xp:.15},desc:'+15% XP.'},
   {id:'chain',name:'LUNC Chain',r:3,endless:1,slot:'neck',fx:{lunc:.3},desc:'+30% LUNC from coins.'},
   {id:'dwings',name:'Dragon Wings',r:3,endless:1,slot:'back',tint:1,fx:{jump:.08},desc:'Jump much higher.'},
   {id:'saber',name:'Neon Sword',r:3,endless:1,slot:'hands',tint:1,fx:{coinSta:3},desc:'Coins give a lot more stamina.'},
   {id:'hover',name:'Hover Boots',r:3,endless:1,slot:'feet',fx:{speed:.1},desc:'Glide 10% faster.'},
   {id:'matrix',name:'Matrix Skin',r:3,endless:1,slot:'skin',skin:1,fx:{xp:.25},desc:'A code-rain skin. +25% XP.'},
-  {id:'ghost',name:'Ghost Skin',r:3,endless:1,slot:'skin',skin:1,fx:{armor:1},desc:'A see-through skin. Survive one more hit in each world.'},
+  {id:'ghost',name:'Ghost Skin',r:3,endless:1,slot:'skin',skin:1,fx:{armor:1},desc:'A see-through skin. +25 max health.'},
   {id:'phoenix',name:'Phoenix Skin',r:3,endless:1,slot:'skin',skin:1,fx:{life:1},desc:'A burning skin. +1 life.'},
   {id:'pixel',name:'Pixel Skin',r:3,endless:1,slot:'skin',skin:1,fx:{pow:.3},desc:'An 8-bit skin. Power-ups last 30% longer.'}
 ];
@@ -667,7 +675,7 @@ function openGearWin(){
 function closeGearWin(){if(state!=='gearwin')return;$('gw').hidden=true;state='play'}
 function gainGear(g){
   GE[g.id]=(GE[g.id]||0)+1;geOrder.push(g.id);delete WR[g.slot];if(g.tint)GC[g.id]=TINTS[Math.floor(Math.random()*TINTS.length)];recalcGX();
-  const fx=g.fx||{};if(fx.armor)P.armor=(P.armor||0)+fx.armor;if(fx.sta)addSta(fx.sta);if(fx.life){lives+=fx.life;hud()}
+  const fx=g.fx||{};if(fx.armor){P.hp+=25*fx.armor;hpHud()}if(fx.sta)addSta(fx.sta);if(fx.life){lives+=fx.life;hud()}
   const fresh=dexAdd(g.id);gearQueue.push({g,fresh});
   spark(P.x+13,P.y,RAR[g.r].c,30);
   [523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>beep(f,.12,'triangle',.06),i*70));gearHud();
@@ -722,9 +730,9 @@ function openPick(){
 function choose(i){
   if(state!=='choose'||!picks||!picks[i])return;
   const k=picks[i];
-  if(k.tag==='Boost'){BS[k.id]=(BS[k.id]||0)+1;recalcGX();const fx=k.fx;if(fx.armor)P.armor=(P.armor||0)+fx.armor;if(fx.sta)addSta(fx.sta);if(fx.life){lives+=fx.life;hud()}}
+  if(k.tag==='Boost'){BS[k.id]=(BS[k.id]||0)+1;recalcGX();const fx=k.fx;if(fx.armor){P.hp+=25*fx.armor;hpHud()}if(fx.sta)addSta(fx.sta);if(fx.life){lives+=fx.life;hud()}}
   else if(k.tag==='Active')SK.acts[k.id]=(SK.acts[k.id]||0)+1;
-  else{SK[k.id]=(SK[k.id]||0)+1;if(k.id==='armor')P.armor=(P.armor||0)+1}
+  else{SK[k.id]=(SK[k.id]||0)+1;if(k.id==='armor'){P.hp+=25;hpHud()}}
   picks=null;$('pick').hidden=true;state='play';say(P.x+13,P.y-14,k.name.toUpperCase()+'!','#4fd66a');beep(1047,.15,'triangle',.06);skHud();
 }
 const AIPREF=['armor','jump','slayer','wings','fire','wave','luck','greed','magnet','vamp','bubble','speed','dash'];
@@ -740,7 +748,7 @@ function aiSkill(){
   return false;
 }
 
-function newPlayer(){return{x:2*T,y:9*T,w:26,h:26,vx:0,vy:0,on:false,face:1,coy:0,buf:0,dead:false,hidden:false,jet:0,shield:0,mag:0,wing:0,laser:0,turbo:0,x2:0,dj:false,ride:null,inv:0,cd:0,dash:0,armor:(SK.armor||0)+(GX.armor||0),skq:false}}
+function newPlayer(){return{x:2*T,y:9*T,w:26,h:26,vx:0,vy:0,on:false,face:1,coy:0,buf:0,dead:false,hidden:false,jet:0,shield:0,mag:0,wing:0,laser:0,turbo:0,x2:0,dj:false,ride:null,inv:0,cd:0,dash:0,hp:100+25*((SK.armor||0)+(GX.armor||0)),skq:false}}
 function mkEnemy(e){
   if(e.fire)return{fire:1,x:e.x*T+7,y:12*T,w:18,h:18,by:11*T+20,ph:e.ph,dead:0,dir:1};
   return{x:e.x*T+2,y:(e.y||9)*T,w:28,h:26,vx:0,vy:0,dir:-1,sp:Math.min(2.2,e.spiky?.5+.15*e.n:.7+.25*e.n),dead:0,on:false,fly:!!e.fly,hop:!!e.hop,spiky:!!e.spiky,bat:!!e.bat,x0:e.x*T,y0:(e.y||9)*T,ph:e.x};
@@ -751,7 +759,7 @@ function sync(){
 }
 function begin(){
   bears=[];movers=[];proj=[];shots=[];parts=[];gearQueue=[];$('gw').hidden=true;P=newPlayer();G.ei=0;G.mi=0;sync();
-  S={p:P,bears,movers,boss,proj,shots};state='play';if(auto)autoUsed=true;resetAI();hud();powHud();skHud();playSong(WORLDS[curW].song);
+  S={p:P,bears,movers,boss,proj,shots};state='play';hpShow=0;hpHud();if(auto)autoUsed=true;resetAI();hud();powHud();skHud();playSong(WORLDS[curW].song);
 }
 function loadLevel(n){
   const wi=Math.floor((n-1)/2),wn=wi+1,bossSt=n%2===0;
@@ -803,7 +811,7 @@ function collect(){
   const l=Math.floor(P.x/T),r=Math.floor((P.x+P.w)/T),tp=Math.floor(P.y/T),bt=Math.floor((P.y+P.h)/T);
   for(let ty=Math.max(0,tp);ty<=Math.min(ROWS-1,bt);ty++)for(let tx=l;tx<=r;tx++){
     const c=tile(tx,ty);
-    if(c==='o'){G.g[ty][tx]=' ';coins+=coinGain();addXP(2);spark(tx*T+16,ty*T+16,'#ffd23f',6);beep(880,.06);hud()}
+    if(c==='o'){G.g[ty][tx]=' ';coins+=coinGain();addXP(2);heal(1);spark(tx*T+16,ty*T+16,'#ffd23f',6);beep(880,.06);hud()}
     else if(POW[c]){G.g[ty][tx]=' ';const pw=POW[c];addXP(5);if(c==='U'){lives++;hud()}else P[pw.k]=Math.round(pw.t*(1+.4*(SK.luck||0)+(GX.pow||0)));
       spark(tx*T+16,ty*T+16,pw.c,16);say(tx*T+16,ty*T-6,pw.name+' !',pw.c);[523,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.1,'triangle',.05),i*70));powHud()}
   }
@@ -913,11 +921,11 @@ function frame(S,inp,t,ev){
     bMove(b,t,p.x);
     if(!b.fire)for(const sh of S.shots)if(sh.life>0&&hit(sh,b)){sh.life=0;b.dead=1;ev.push(['zap',b]);break}
     if(b.dead||!hit(p,b))continue;
-    if(b.fire){if(!(p.shield>0)&&!(p.inv>0))ev.push(['die']);continue}
-    if(b.spiky&&!(p.shield>0)&&!(GE.helmet&&p.vy>0&&p.y+p.h-b.y<16)){if(!(p.inv>0))ev.push(['die']);continue}
+    if(b.fire){if(!(p.shield>0)&&!(p.inv>0))ev.push(['die','fire']);continue}
+    if(b.spiky&&!(p.shield>0)&&!(GE.helmet&&p.vy>0&&p.y+p.h-b.y<16)){if(!(p.inv>0))ev.push(['die','spiky',b]);continue}
     if(p.vy>0&&p.y+p.h-b.y<16){b.dead=1;p.vy=inp.j?-10:-8;ev.push(['stomp',b])}
     else if(p.shield>0||p.dash>0){b.dead=1;ev.push(['burn',b])}
-    else if(!(p.inv>0))ev.push(['die']);
+    else if(!(p.inv>0))ev.push(['die','enemy',b]);
   }
   const B=S.boss;
   if(B&&!B.dead){
@@ -928,14 +936,14 @@ function frame(S,inp,t,ev){
       if(hit(p,B)){
         if(p.vy>0&&p.y+p.h-B.y<22&&B.inv===0){B.hp-=SK.slayer?2:1;B.inv=70;p.vy=-10;ev.push(['bossHit',B]);if(B.hp<=0){B.dead=1;ev.push(['bossDead',B])}}
         else if(B.inv>0||p.shield>0||p.inv>0){p.vx=(p.x+p.w/2<B.x+B.w/2?-1:1)*5;if(p.shield>0)p.vy=-6}
-        else ev.push(['die']);
+        else ev.push(['die','boss',B]);
       }
     }
   }else if(B&&B.dead)B.dead++;
   for(let i=S.shots.length;i--;)if(S.shots[i].life<=0)S.shots.splice(i,1);
-  for(const q of S.proj){q.vy+=q.rain?.12:.3;q.x+=q.vx;q.y+=q.vy;q.life--;if(hit(p,q)){if(p.shield>0)q.life=0;else if(!(p.inv>0))ev.push(['die'])}}
+  for(const q of S.proj){q.vy+=q.rain?.12:.3;q.x+=q.vx;q.y+=q.vy;q.life--;if(hit(p,q)){if(p.shield>0)q.life=0;else if(!(p.inv>0)){q.life=0;ev.push(['die','proj'])}}}
   for(let i=S.proj.length;i--;)if(S.proj[i].life<=0||S.proj[i].y>ROWS*T)S.proj.splice(i,1);
-  if(spikeHit(p)){if(p.shield>0){p.vy=-9;p.on=false}else if(!(p.inv>0))ev.push(['die'])}
+  if(spikeHit(p)){if(p.shield>0){p.vy=-9;p.on=false}else if(!(p.inv>0))ev.push(['die','spike'])}
   if(p.y>ROWS*T+20)ev.push(['die','pit']);
 }
 
@@ -1308,7 +1316,7 @@ function step(){
       else if(k==='stomp'||k==='burn'||k==='zap'){const b=e[1];burned++;addXP(b.minion?3:8);if(SK.vamp&&burned%20===0){lives++;say(P.x+13,P.y-24,'+1 LIFE','#ff5d8f')}spark(b.x+14,b.y+10,k==='burn'?'#5fd4ff':k==='zap'?'#ff3355':'#ff8a3d',14);say(b.x+14,b.y-4,b.fly?'NO FUD !':b.hop?'NO RUG !':b.bat?'NO SHORTS !':'BURN !','#ff5d8f');beep(300,.08);beep(600,.1,'triangle');hud()}
       else if(k==='wake'){playSong('boss');banner=150;bannerTxt=WORLDS[boss&&boss.wi!=null?boss.wi:curW].boss+(mode==='endless'?' attacks! Beat it for loot':' appears!');beep(160,.3,'sawtooth',.05);setTimeout(()=>beep(120,.4,'sawtooth',.05),200)}
       else if(k==='bossHit'){const B=e[1];shake=10;spark(B.x+30,B.y+10,'#ffd23f',20);say(B.x+30,B.y-12,B.hp>0?B.hp+' to go!':'','#ffd23f');beep(200,.12,'square',.06);beep(400,.15,'triangle')}
-      else if(k==='bossDead'){const B=e[1];addXP(100);addSta(40);bossKills++;
+      else if(k==='bossDead'){const B=e[1];addXP(100);addSta(40);bossKills++;heal(Math.round(hpMax()*.5));
         if(mode==='endless'){
           const dg=dangerOf(dist),nc=Math.min(5,3+Math.floor((dg-1)/3));for(let i=0;i<nc;i++)drops.push({x:B.x+4+i*12,y:B.y,vy:-6-i*.7,t:-i*12,g:rollGear(true,dg)});
           const cx=Math.floor((B.x+30)/T);for(let i=0;i<16;i++){const tx=cx-5+Math.floor(Math.random()*11),ty=5+Math.floor(Math.random()*4);if(G.g[ty][tx]===' ')G.g[ty][tx]='o'}
@@ -1320,7 +1328,8 @@ function step(){
       else if(k==='roar'){shake=Math.max(shake,5);beep(90,.25,'sawtooth',.05)}
       else if(k==='quake'){shake=Math.max(shake,8);beep(80,.2,'sawtooth',.05)}
       else if(k==='skill'){const A=e[1];skHud();if(A==='wave'){shake=8;for(let i=0;i<24;i++)parts.push({x:P.x+13,y:P.y+20,vx:Math.cos(i/24*6.28)*5,vy:Math.sin(i/24*6.28)*2.5,life:24,c:'#5fd4ff',ng:1})}beep(A==='dash'?700:A==='wave'?120:500,.15,'triangle',.06)}
-      else if(k==='die'){if(e[1]==='pit'||!(P.armor>0))died=true;else if(!(P.inv>0)){P.armor--;P.inv=100;P.vy=-7;shake=8;say(P.x+13,P.y-12,'IRON SKIN!','#c0c0d0');beep(300,.2,'square',.05)}}
+      else if(k==='die'){if(e[1]==='pit')died=true;else if(!(P.inv>0)&&!died){const d=dmgOf(e[1]);P.hp-=d;hpShow=150;hpHud();
+          if(P.hp<=0){P.hp=0;died=true}else{const src=e[2];P.inv=90;P.vy=-7;P.on=false;P.vx=src?(P.x+13<src.x+(src.w||28)/2?-4:4):-P.face*3;shake=8;say(P.x+13,P.y-12,'-'+d+' HP','#ff5d8f');spark(P.x+13,P.y+13,'#ff5d8f',12);beep(300,.2,'square',.05);if(P.hp<=hpMax()*.25)beep(200,.25,'square',.04)}}}
     }
     collect();
     if(died)die();
@@ -1739,7 +1748,8 @@ function draw(t){
     ctx.fillStyle='#6a3a1a';rr(d.x,d.y,24,17,3);ctx.fill();ctx.fillStyle=c;ctx.fillRect(d.x,d.y+5,24,3);ctx.fillRect(d.x+10,d.y+3,4,8);if(d.g.skin){ctx.fillStyle=c;ctx.font="9px 'Lilita One',sans-serif";ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('SKIN',d.x+12,d.y-8)}}
   for(const sh of shots){if(sh.fb){ctx.fillStyle='#ff8a3d66';ctx.beginPath();ctx.arc(sh.x+6,sh.y+6,10,0,7);ctx.fill();ctx.fillStyle='#ff5a1a';ctx.beginPath();ctx.arc(sh.x+6,sh.y+6,6.5,0,7);ctx.fill();ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(sh.x+6,sh.y+6,3.5,0,7);ctx.fill()}else{ctx.fillStyle='#ff335599';ctx.fillRect(sh.x-2,sh.y-2,sh.w+4,sh.h+4);ctx.fillStyle='#ffd0d8';ctx.fillRect(sh.x,sh.y,sh.w,sh.h)}}
   if(state!=='menu'){if(P.dash>0){ctx.globalAlpha=.3;for(let i=1;i<4;i++){ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(P.x+13-P.face*i*10,P.y+13,12,0,7);ctx.fill()}ctx.globalAlpha=1}
-    if(!(P.inv>0&&!P.dash&&tick%8<4))drawSmiley(P)}
+    if(!(P.inv>0&&!P.dash&&tick%8<4))drawSmiley(P);
+    if(hpShow>0&&!P.dead&&!P.hidden){hpShow--;const f=Math.max(0,P.hp/hpMax()),bx=P.x+13-18,by=P.y-16;ctx.globalAlpha=Math.min(1,hpShow/30);ctx.fillStyle='#0b1442cc';rr(bx-1,by-1,38,7,3);ctx.fill();ctx.fillStyle=f>.5?'#ff5d8f':f>.25?'#ff8a3d':'#ff3355';rr(bx,by,36*f,5,2);ctx.fill();ctx.globalAlpha=1}}
   ctx.textAlign='center';ctx.textBaseline='middle';
   for(const p of parts){ctx.globalAlpha=Math.min(1,p.life/20);ctx.fillStyle=p.c;
     if(p.txt){ctx.font="14px 'Lilita One',sans-serif";ctx.fillText(p.txt,p.x,p.y)}else if(p.big){ctx.beginPath();ctx.arc(p.x,p.y,6,0,7);ctx.fill()}else ctx.fillRect(p.x-2,p.y-2,4,4)}
