@@ -36,6 +36,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pill b{color:var(--gold)}
 .xpbar{display:inline-block;width:64px;height:9px;border-radius:4px;background:#ffffff26;margin-left:6px;vertical-align:middle;overflow:hidden}
 .xpbar i{display:block;height:100%;width:0;background:#4fd66a;transition:width .2s}
+.xpbar.st i{background:#3fd1ff;width:100%}
 .pick{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;background:#070d30d9;text-align:center;overflow:auto}
 .pick[hidden]{display:none}
 .pick h3{font:400 clamp(22px,4.5vw,34px)/1.1 'Lilita One',system-ui,sans-serif;color:#4fd66a;margin:0}
@@ -45,6 +46,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .card small{font-weight:800;font-size:12px;color:var(--gold);opacity:.9}.card.act small{color:var(--pink)}
 .card b{font:400 18px/1.1 'Lilita One',system-ui,sans-serif;color:#fff}
 .card:hover,.card:focus-visible{background:#22308a;outline:3px solid #4fd66a;outline-offset:2px}
+.card.chosen{background:#1f5a3a;outline:4px solid #4fd66a;outline-offset:2px;box-shadow:0 0 28px #4fd66a;transform:scale(1.05);transition:transform .2s}
 .autoBtn{position:absolute;right:10px;bottom:10px;font:400 16px 'Lilita One',system-ui,sans-serif;min-height:44px;padding:6px 16px;border-radius:99px;border:2px solid var(--gold);background:#0b1442d9;color:var(--gold);cursor:pointer}
 .autoBtn[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
 .muteBtn{position:absolute;top:6px;right:8px;width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);background:#0b1442d9;color:var(--gold);display:grid;place-items:center;cursor:pointer;padding:0}
@@ -79,7 +81,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <span class="pill">Burned <b id="hBurn">0</b></span>
     <span class="pill">Lives <b id="hLife">3</b></span>
     <span class="pill">XP Lv <b id="hXp">1</b><i class="xpbar"><i id="xpFill"></i></i></span>
+    <span class="pill" id="hSt" hidden>Stamina <b id="stVal">100</b><i class="xpbar st"><i id="stFill"></i></i></span>
     <span class="pill" id="hSk" hidden></span>
+    <span class="pill" id="hGear" hidden>Gear <b id="gearN">0</b></span>
     <span class="pill" id="hPow" hidden></span>
   </div>
   <button class="autoBtn" id="autoBtn" type="button" aria-pressed="false">Auto</button>
@@ -106,6 +110,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pad button.on{background:var(--gold);color:var(--panel)}
 .pad .jump{width:92px;height:92px;font:400 20px 'Lilita One',system-ui,sans-serif;border-color:var(--pink);color:var(--pink)}
 .pad .jump.on{background:var(--pink);color:#fff}
+.pad .skBtns{display:grid;grid-template-columns:repeat(2,auto);gap:6px;align-content:center}
+.pad .skBtns .skill{width:58px;height:44px;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1;font:400 14px 'Lilita One',system-ui,sans-serif;border-color:#4fd66a;color:#4fd66a}.pad .skBtns .skill small{font:800 11px Nunito,sans-serif;color:#3fd1ff}
 .pad .skill{font:400 16px 'Lilita One',system-ui,sans-serif;border-color:#4fd66a;color:#4fd66a}.pad .skill.cool{opacity:.45}.pad .skill.on{background:#4fd66a;color:#0b1442}
 .pad .skill[hidden]{display:none}
 .help{font-size:14px;opacity:.75;margin:12px 0 0;text-align:center;text-wrap:balance}
@@ -116,9 +122,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <button data-k="l" aria-label="Left"><svg width="30" height="30" viewBox="0 0 24 24"><path d="M15 4 7 12l8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button data-k="r" aria-label="Right"><svg width="30" height="30" viewBox="0 0 24 24"><path d="m9 4 8 8-8 8" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
-  <div><button class="skill" id="skBtn" data-k="s" aria-label="Use skill" hidden>Skill</button><button class="jump" data-k="j" aria-label="Jump">Jump</button></div>
+  <div><div class="skBtns" id="skBtns"></div><button class="jump" data-k="j" aria-label="Jump">Jump</button></div>
 </div>
-<p class="help">Keyboard: arrows or A/D to move, Space or W to jump. Hold jump to jump higher, tap it again to swim in the ocean, hold it to fly with the rocket power-up. Stomp each boss to unlock its rocket. Spiky bears can't be stomped: jump over them or zap them with Laser Eyes. Auto button or P: the smiley plays by itself (no leaderboard). Music button or M: music on or off. Pick a starting skill, then earn XP from coins, enemies and bosses: each level lets you pick 1 of 3 skills (key 1, 2 or 3). Use an active skill with the Skill button, E or Shift.</p>
+<p class="help">Keyboard: arrows or A/D to move, Space or W to jump. Hold jump to jump higher, tap it again to swim in the ocean, hold it to fly with the rocket power-up. Stomp each boss to unlock its rocket. Spiky bears can't be stomped: jump over them or zap them with Laser Eyes. Auto button or P: the smiley plays by itself (no leaderboard). Music button or M: music on or off. Pick a starting skill, then earn XP from coins, enemies and bosses: each level lets you pick 1 of 3 skills (key 1, 2 or 3). Active skills cost stamina (blue bar), which refills with every coin: use them with their buttons or keys 1 to 4 (E or Shift for the first). Every boss drops a random piece of gear.</p>
 
 <style>
 .lb{margin-top:22px;background:var(--panel);border-radius:18px;padding:16px clamp(14px,3vw,24px);border:2px solid #ffd23f44}
@@ -330,26 +336,63 @@ const SKILLS=[
   {id:'slayer',name:'Boss Slayer',tag:'Passive',max:1,desc:'Each stomp hits a boss twice.'},
   {id:'greed',name:'Whale Mode',tag:'Passive',max:2,desc:'+50% LUNC from every coin.'},
   {id:'vamp',name:'Burn Bonus',tag:'Passive',max:1,desc:'+1 life every 20 enemies burned.'},
-  {id:'dash',name:'Dash',tag:'Active',max:3,cd:180,desc:'Burst forward, untouchable. 3 s cooldown.'},
-  {id:'wave',name:'Shockwave',tag:'Active',max:3,cd:480,desc:'Burn every enemy close to you. 8 s cooldown.'},
-  {id:'bubble',name:'Bubble',tag:'Active',max:3,cd:720,desc:'A 3 s shield. 12 s cooldown.'},
-  {id:'fire',name:'Fireball',tag:'Active',max:3,cd:120,desc:'Throw a bouncing fireball that also hurts bosses. 2 s cooldown.'}
+  {id:'dash',name:'Dash',short:'Dash',tag:'Active',max:3,cost:20,desc:'Burst forward, untouchable. Costs 20 stamina.'},
+  {id:'wave',name:'Shockwave',short:'Wave',tag:'Active',max:3,cost:45,desc:'Burn every enemy close to you. Costs 45 stamina.'},
+  {id:'bubble',name:'Bubble',short:'Bubble',tag:'Active',max:3,cost:50,desc:'A 3 s shield. Costs 50 stamina.'},
+  {id:'fire',name:'Fireball',short:'Fire',tag:'Active',max:3,cost:15,desc:'Throw a bouncing fireball that also hurts bosses. Costs 15 stamina.'}
 ];
 const SKD=Object.fromEntries(SKILLS.map(k=>[k.id,k]));
-let SK={},xp=0,xpLvl=1,pendingLv=0,picks=null,pickT=0,greedAcc=0,starter=false;
-function resetRun(){SK={act:null,actLvl:0};xp=0;xpLvl=1;pendingLv=0;greedAcc=0;starter=false;xpHud();skHud()}
+let SK={},GE={},xp=0,xpLvl=1,pendingLv=0,picks=null,pickT=0,pickI=0,greedAcc=0,xpAcc=0,starter=false,sta=100,drops=[];
+const ACTS=['dash','wave','bubble','fire'];
+const staMax=()=>100+40*(GE.battery||0);
+const skCost=id=>Math.round(SKD[id].cost*Math.pow(.85,((SK.acts&&SK.acts[id])||1)-1));
+const actList=()=>Object.keys(SK.acts||{});
+function addSta(n){sta=Math.min(staMax(),sta+n);staHud()}
+function staHud(){$('stFill').style.width=Math.min(100,sta/staMax()*100)+'%';$('stVal').textContent=Math.floor(sta)}
+// ---------- gear dropped by bosses
+const GEAR=[
+  {id:'boots',name:'Moon Boots',r:0,desc:'Jump higher.'},
+  {id:'sneak',name:'Turbo Sneakers',r:0,desc:'Run faster.'},
+  {id:'battery',name:'Battery Pack',r:0,desc:'+40 max stamina.'},
+  {id:'ring',name:'Whale Ring',r:1,desc:'+25% LUNC from coins.'},
+  {id:'charm',name:'Lucky Charm',r:1,desc:'Power-ups last 30% longer.'},
+  {id:'solar',name:'Solar Panel',r:1,desc:'Stamina refills by itself.'},
+  {id:'crown',name:'Golden Crown',r:2,desc:'+30% XP.'},
+  {id:'gloves',name:'Diamond Hands',r:2,desc:'Survive one more hit in each world.'},
+  {id:'monocle',name:'Laser Monocle',r:2,desc:'Shoots a laser every 2 seconds.'},
+  {id:'helmet',name:'Spiky Helmet',r:2,desc:'Stomp spiky enemies safely.'}
+];
+const RAR=[{n:'Common',c:'#c0c8e0'},{n:'Rare',c:'#3fd1ff'},{n:'Epic',c:'#ff5dff'}];
+const GD=Object.fromEntries(GEAR.map(g=>[g.id,g]));
+function rollGear(){const x=Math.random(),r=x<.55?0:x<.87?1:2,pool=GEAR.filter(g=>g.r===r);return pool[Math.floor(Math.random()*pool.length)]}
+function gainGear(g){
+  GE[g.id]=(GE[g.id]||0)+1;if(g.id==='gloves')P.armor=(P.armor||0)+1;if(g.id==='battery')addSta(40);
+  banner=150;bannerTxt=RAR[g.r].n+' gear: '+g.name;say(P.x+13,P.y-30,g.desc,RAR[g.r].c);spark(P.x+13,P.y,RAR[g.r].c,30);
+  [523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>beep(f,.12,'triangle',.06),i*70));gearHud();
+}
+function gearHud(){const n=Object.values(GE).reduce((a,b)=>a+b,0);$('hGear').hidden=!n;$('gearN').textContent=n}
+const gearList=()=>Object.keys(GE).map(id=>GD[id].name+(GE[id]>1?' x'+GE[id]:'')).join(', ');
+function resetRun(){SK={acts:{}};GE={};xp=0;xpLvl=1;pendingLv=0;greedAcc=0;xpAcc=0;starter=false;sta=100;drops=[];xpHud();skHud();staHud();gearHud()}
 function starterPick(){pendingLv=1;starter=true}
 const xpNeed=()=>10+xpLvl*8;
-function addXP(n){xp+=n;let up=false;while(xp>=xpNeed()){xp-=xpNeed();xpLvl++;pendingLv++;up=true}if(up&&P){banner=70;bannerTxt='LEVEL UP!';spark(P.x+13,P.y,'#4fd66a',20)}xpHud()}
+function addXP(n){if(GE.crown){xpAcc+=n*.3*GE.crown;n+=Math.floor(xpAcc);xpAcc-=Math.floor(xpAcc)}xp+=n;let up=false;while(xp>=xpNeed()){xp-=xpNeed();xpLvl++;pendingLv++;up=true}if(up&&P){banner=70;bannerTxt='LEVEL UP!';spark(P.x+13,P.y,'#4fd66a',20)}xpHud()}
 function xpHud(){$('hXp').textContent=xpLvl;$('xpFill').style.width=Math.min(100,xp/xpNeed()*100)+'%'}
-function skLvl(id){return SKD[id].tag==='Active'?(SK.act===id?SK.actLvl:0):(SK[id]||0)}
-function coinGain(){let g=P&&P.x2>0?2:1;if(SK.greed){greedAcc+=.5*SK.greed;while(greedAcc>=1){greedAcc--;g++}}return g}
+function skLvl(id){return SKD[id].tag==='Active'?((SK.acts&&SK.acts[id])||0):(SK[id]||0)}
+function coinGain(){let g=P&&P.x2>0?2:1;const gr=.5*(SK.greed||0)+.25*(GE.ring||0);if(gr){greedAcc+=gr;while(greedAcc>=1){greedAcc--;g++}}addSta(5);return g}
 function skHud(){
-  const b=$('skBtn'),e=$('hSk');
-  if(!SK.act){b.hidden=true;e.hidden=true;return}
-  b.hidden=false;e.hidden=false;
-  const cd=P&&P.cd>0?Math.ceil(P.cd/60):0;
-  e.textContent=SKD[SK.act].name+(SK.actLvl>1?' '+SK.actLvl:'')+(cd?' '+cd+'s':' ready');b.classList.toggle('cool',cd>0);
+  const ids=actList(),box=$('skBtns'),e=$('hSk');
+  e.hidden=!ids.length;$('hSt').hidden=!ids.length;
+  e.textContent=ids.map((id,i)=>(i+1)+' '+SKD[id].short+' '+skCost(id)).join(' · ');
+  if(box.dataset.ids!==ids.join()){
+    box.dataset.ids=ids.join();box.replaceChildren();
+    ids.forEach((id,i)=>{const b=document.createElement('button');b.type='button';b.className='skill';b.dataset.s=id;b.setAttribute('aria-label','Use '+SKD[id].name);
+      const nm=document.createElement('b');nm.textContent=SKD[id].short;const c=document.createElement('small');c.textContent=skCost(id);b.append(nm,c);
+      b.addEventListener('pointerdown',ev=>{ev.preventDefault();if(P)P.skq=id;b.classList.add('on')});
+      ['pointerup','pointercancel','pointerleave'].forEach(v=>b.addEventListener(v,()=>b.classList.remove('on')));
+      b.addEventListener('contextmenu',ev=>ev.preventDefault());box.append(b)});
+  }
+  for(const b of box.children){const id=b.dataset.s;b.classList.toggle('cool',sta<skCost(id));b.lastChild.textContent=skCost(id)}
+  staHud();
 }
 function openPick(){
   pendingLv--;state='choose';pickT=0;
@@ -359,7 +402,7 @@ function openPick(){
   opts.forEach((k,i)=>{
     const b=document.createElement('button');b.type='button';b.className='card'+(k.tag==='Active'?' act':'');
     const tg=document.createElement('small');const l=skLvl(k.id);
-    tg.textContent=k.tag+(l?' · level '+(l+1):(k.tag==='Active'&&SK.act?' · replaces '+SKD[SK.act].name:' · new'));
+    tg.textContent=k.tag+(l?' · level '+(l+1):' · new');
     const nm=document.createElement('b');nm.textContent=(i+1)+'. '+k.name;
     const ds=document.createElement('span');ds.textContent=k.desc;
     b.append(tg,nm,ds);b.addEventListener('click',()=>choose(i));box.append(b);
@@ -371,22 +414,24 @@ function openPick(){
 function choose(i){
   if(state!=='choose'||!picks||!picks[i])return;
   const k=picks[i];
-  if(k.tag==='Active'){if(SK.act===k.id)SK.actLvl++;else{SK.act=k.id;SK.actLvl=1}}
+  if(k.tag==='Active')SK.acts[k.id]=(SK.acts[k.id]||0)+1;
   else{SK[k.id]=(SK[k.id]||0)+1;if(k.id==='armor')P.armor=(P.armor||0)+1}
   picks=null;$('pick').hidden=true;state='play';say(P.x+13,P.y-14,k.name.toUpperCase()+'!','#4fd66a');beep(1047,.15,'triangle',.06);skHud();
 }
 const AIPREF=['armor','jump','slayer','wings','fire','wave','luck','greed','magnet','vamp','bubble','speed','dash'];
 function aiSkill(){
-  if(!SK.act||P.cd>0)return false;
-  const A=SK.act,bf=boss&&boss.awake&&!boss.dead;
-  const near=bears.some(b=>!b.dead&&!b.fire&&Math.abs(b.x-P.x)<(A==='fire'?7*T:3.5*T)&&Math.abs(b.y-P.y)<3*T&&(A!=='fire'||Math.sign(b.x-P.x)===P.face));
-  if(A==='wave')return near;
-  if(A==='fire')return near||(bf&&Math.sign(boss.x-P.x)===P.face);
-  if(A==='bubble')return bf||near;
+  const bf=boss&&boss.awake&&!boss.dead;
+  for(const A of actList()){
+    if(P['cd_'+A]>0||sta<skCost(A))continue;
+    const near=bears.some(b=>!b.dead&&!b.fire&&Math.abs(b.x-P.x)<(A==='fire'?7*T:3.5*T)&&Math.abs(b.y-P.y)<3*T&&(A!=='fire'||Math.sign(b.x-P.x)===P.face));
+    if(A==='wave'&&near)return A;
+    if(A==='fire'&&(near||(bf&&Math.sign(boss.x-P.x)===P.face)))return A;
+    if(A==='bubble'&&(bf||near)&&!(P.shield>0))return A;
+  }
   return false;
 }
 
-function newPlayer(){return{x:2*T,y:9*T,w:26,h:26,vx:0,vy:0,on:false,face:1,coy:0,buf:0,dead:false,hidden:false,jet:0,shield:0,mag:0,wing:0,laser:0,turbo:0,x2:0,dj:false,ride:null,inv:0,cd:0,dash:0,armor:SK.armor||0,skq:false}}
+function newPlayer(){return{x:2*T,y:9*T,w:26,h:26,vx:0,vy:0,on:false,face:1,coy:0,buf:0,dead:false,hidden:false,jet:0,shield:0,mag:0,wing:0,laser:0,turbo:0,x2:0,dj:false,ride:null,inv:0,cd:0,dash:0,armor:(SK.armor||0)+(GE.gloves||0),skq:false}}
 function mkEnemy(e){
   if(e.fire)return{fire:1,x:e.x*T+7,y:12*T,w:18,h:18,by:11*T+20,ph:e.ph,dead:0,dir:1};
   return{x:e.x*T+2,y:(e.y||9)*T,w:28,h:26,vx:0,vy:0,dir:-1,sp:Math.min(2.2,e.spiky?.5+.15*e.n:.7+.25*e.n),dead:0,on:false,fly:!!e.fly,hop:!!e.hop,spiky:!!e.spiky,bat:!!e.bat,x0:e.x*T,y0:(e.y||9)*T,ph:e.x};
@@ -445,7 +490,7 @@ function collect(){
   for(let ty=Math.max(0,tp);ty<=Math.min(ROWS-1,bt);ty++)for(let tx=l;tx<=r;tx++){
     const c=tile(tx,ty);
     if(c==='o'){G.g[ty][tx]=' ';coins+=coinGain();addXP(2);spark(tx*T+16,ty*T+16,'#ffd23f',6);beep(880,.06);hud()}
-    else if(POW[c]){G.g[ty][tx]=' ';const pw=POW[c];addXP(5);if(c==='U'){lives++;hud()}else P[pw.k]=Math.round(pw.t*(1+.4*(SK.luck||0)));
+    else if(POW[c]){G.g[ty][tx]=' ';const pw=POW[c];addXP(5);if(c==='U'){lives++;hud()}else P[pw.k]=Math.round(pw.t*(1+.4*(SK.luck||0)+.3*(GE.charm||0)));
       spark(tx*T+16,ty*T+16,pw.c,16);say(tx*T+16,ty*T-6,pw.name+' !',pw.c);[523,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.1,'triangle',.05),i*70));powHud()}
   }
   const mr=P.mag>0?4:SK.magnet||0;
@@ -463,11 +508,11 @@ function powHud(){
 
 // ---------- physics shared by the game and the auto-play simulation
 function pStep(p,inp){
-  const tb=(p.turbo>0?1.45:1)*(1+.1*(SK.speed||0)),a=(p.on?PHY.acc:PHY.air)*tb,mv=PHY.maxV*tb,jv=PHY.jv*(1+.05*(SK.jump||0));
+  const tb=(p.turbo>0?1.45:1)*(1+.1*((SK.speed||0)+(GE.sneak||0))),a=(p.on?PHY.acc:PHY.air)*tb,mv=PHY.maxV*tb,jv=PHY.jv*(1+.05*((SK.jump||0)+(GE.boots||0)));
   if(inp.l&&!inp.r){p.vx-=a;p.face=-1}else if(inp.r&&!inp.l){p.vx+=a;p.face=1}else p.vx*=p.on?PHY.fric:.95;
   p.vx=Math.max(-mv,Math.min(mv,p.vx));
   if(p.dash>0){p.dash--;p.vx=p.face*9;p.vy=Math.min(p.vy,0)}
-  if(p.inv>0)p.inv--;if(p.cd>0)p.cd--;
+  if(p.inv>0)p.inv--;for(const id of ACTS)if(p['cd_'+id]>0)p['cd_'+id]--;
   p.coy=p.on?6:p.coy-1;if(p.on)p.dj=false;if(inp.jp)p.buf=7;if(p.buf>0)p.buf--;
   let jumped=false;
   if(p.buf>0&&(p.coy>0||PHY.swim)){p.vy=p.coy>0?jv:PHY.swimV;p.buf=0;p.coy=0;jumped=true}
@@ -535,15 +580,15 @@ function frame(S,inp,t,ev){
     if(m.gone)continue;
     if(p.x+p.w>m.x+3&&p.x<m.x+m.w-3&&pb<=m.y+5&&p.y+p.h>=m.y){p.y=m.y-p.h;p.vy=0;p.on=true;p.ride=m;if(m.kind==='c')m.st++;break}
   }
-  if(inp.sk&&SK.act&&!(p.cd>0)){
-    const A=SK.act;p.cd=Math.round(SKD[A].cd*Math.pow(.75,SK.actLvl-1));
+  if(inp.sk&&SK.acts&&SK.acts[inp.sk]&&!(p['cd_'+inp.sk]>0)&&sta>=skCost(inp.sk)){
+    const A=inp.sk;sta-=skCost(A);p['cd_'+A]=25;
     if(A==='dash'){p.dash=12;p.inv=Math.max(p.inv,20)}
     else if(A==='wave'){for(const b of S.bears)if(!b.dead&&!b.fire&&Math.abs(b.x-p.x)<4.5*T&&Math.abs(b.y-p.y)<3.5*T){b.dead=1;ev.push(['zap',b])}}
     else if(A==='bubble')p.shield=Math.max(p.shield,180);
     else if(A==='fire')S.shots.push({x:p.x+p.w/2-6,y:p.y+4,w:12,h:12,vx:p.face*5,vy:-3,life:150,fb:1});
     ev.push(['skill',A]);
   }
-  if(p.laser>0&&t%30===0)S.shots.push({x:p.face>0?p.x+p.w:p.x-14,y:p.y+8,w:14,h:4,vx:p.face*8,life:36});
+  if((p.laser>0&&t%30===0)||(GE.monocle&&t%Math.max(40,Math.round(120/GE.monocle))===0))S.shots.push({x:p.face>0?p.x+p.w:p.x-14,y:p.y+8,w:14,h:4,vx:p.face*8,life:36});
   for(const sh of S.shots){
     sh.x+=sh.vx;sh.life--;
     if(sh.fb){sh.vy+=.35;sh.y+=sh.vy;const gy=Math.floor((sh.y+sh.h)/T);if(sh.vy>0&&solid(tile(Math.floor((sh.x+6)/T),gy))){sh.y=gy*T-sh.h;sh.vy=-5.5}if(sh.y>ROWS*T)sh.life=0}
@@ -555,7 +600,7 @@ function frame(S,inp,t,ev){
     if(!b.fire)for(const sh of S.shots)if(sh.life>0&&hit(sh,b)){sh.life=0;b.dead=1;ev.push(['zap',b]);break}
     if(b.dead||!hit(p,b))continue;
     if(b.fire){if(!(p.shield>0)&&!(p.inv>0))ev.push(['die']);continue}
-    if(b.spiky&&!(p.shield>0)){if(!(p.inv>0))ev.push(['die']);continue}
+    if(b.spiky&&!(p.shield>0)&&!(GE.helmet&&p.vy>0&&p.y+p.h-b.y<16)){if(!(p.inv>0))ev.push(['die']);continue}
     if(p.vy>0&&p.y+p.h-b.y<16){b.dead=1;p.vy=inp.j?-10:-8;ev.push(['stomp',b])}
     else if(p.shield>0||p.dash>0){b.dead=1;ev.push(['burn',b])}
     else if(!(p.inv>0))ev.push(['die']);
@@ -593,9 +638,10 @@ function die(){
   },1000);
 }
 function finishLevel(){
+  for(const d of drops)gainGear(d.g);drops=[];
   state='done';stopSong();P.hidden=true;rocket.fly=true;[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle',.06),i*120));
   setTimeout(()=>{
-    if(lvlN<LEVELS)show(`World ${lvlN} complete!`,`${fmt(coins)} LUNC in the wallet so far. Next stop: ${WORLDS[lvlN].name}.`,[['Next world',()=>loadLevel(lvlN+1)]],false);
+    if(lvlN<LEVELS)show(`World ${lvlN} complete!`,`${fmt(coins)} LUNC in the wallet so far. Next stop: ${WORLDS[lvlN].name}.${Object.keys(GE).length?' Gear: '+gearList()+'.':''}`,[['Next world',()=>loadLevel(lvlN+1)]],false);
     else{saveBest();show('LUNC reached the Moon!',`Well done! ${fmt(coins)} LUNC collected and ${burned} enemies burned across 8 worlds. Lunc Fun forever.`,[['Play again',newGame],['Endless run',startEndless]],true)}
   },1600);
 }
@@ -620,11 +666,11 @@ function show(t,p,btns,sub){
 
 // ---------- input
 const keys={l:0,r:0,j:0};
-const press=k=>{if(k==='s'){if(P)P.skq=true;return}if(k==='j'&&!keys.j&&P)P.buf=7;keys[k]=1};
+const press=k=>{if(k==='s'){if(P)P.skq=actList()[0]||false;return}if(k==='j'&&!keys.j&&P)P.buf=7;keys[k]=1};
 const km={ArrowLeft:'l',KeyA:'l',KeyQ:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'j',Space:'j',KeyW:'j',KeyZ:'j',KeyE:'s',ShiftLeft:'s',ShiftRight:'s',KeyX:'s'};
 addEventListener('keydown',e=>{const k=km[e.code];if(k&&ov.hidden){e.preventDefault();if(!e.repeat)press(k)}});
 addEventListener('keyup',e=>{const k=km[e.code];if(k&&k!=='s')keys[k]=0});
-addEventListener('keydown',e=>{if(state==='choose'&&/^Digit[123]$/.test(e.code))choose(+e.code[5]-1)});
+addEventListener('keydown',e=>{if(!/^Digit[1-4]$/.test(e.code))return;const i=+e.code[5]-1;if(state==='choose')choose(i);else if(state==='play'&&P&&ov.hidden){P.skq=actList()[i]||false}});
 addEventListener('keydown',e=>{if(e.code==='KeyP'&&ov.hidden&&!e.repeat)setAuto(!auto)});
 $('autoBtn').addEventListener('click',e=>{setAuto(!auto);e.currentTarget.blur()});
 $('muteBtn').addEventListener('click',e=>{initAudio();audioGraph();setMusic(!musicOn);if(musicOn&&state==='play')playSong(boss&&boss.awake&&!boss.dead?'boss':WORLDS[curW].song);e.currentTarget.blur()});
@@ -752,7 +798,11 @@ function setAuto(on){
 // ---------- main step
 function step(){
   tick++;if(shake>0)shake--;
-  if(state==='choose'){if(auto&&++pickT>45&&picks){let bi=0,bp=99;picks.forEach((k,i)=>{const r=AIPREF.indexOf(k.id);if(r<bp){bp=r;bi=i}});choose(bi)}return}
+  if(state==='choose'){
+    if(auto&&picks){pickT++;
+      if(pickT===30){let bp=99;pickI=0;picks.forEach((k,i)=>{const r=AIPREF.indexOf(k.id);if(r<bp){bp=r;pickI=i}});const c=$('cards').children[pickI];if(c&&c.classList)c.classList.add('chosen');beep(880,.08,'triangle',.05)}
+      if(pickT>=150)choose(pickI)}
+    return}
   if(state==='play'){
     const inp=auto?Object.assign({},aiInput(),{sk:aiSkill()}):{l:keys.l,r:keys.r,j:keys.j,sk:P.skq};P.skq=false;
     const ev=[];frame(S,inp,tick,ev);let died=false;
@@ -762,7 +812,7 @@ function step(){
       else if(k==='stomp'||k==='burn'||k==='zap'){const b=e[1];burned++;addXP(b.minion?3:8);if(SK.vamp&&burned%20===0){lives++;say(P.x+13,P.y-24,'+1 LIFE','#ff5d8f')}spark(b.x+14,b.y+10,k==='burn'?'#5fd4ff':k==='zap'?'#ff3355':'#ff8a3d',14);say(b.x+14,b.y-4,b.fly?'NO FUD !':b.hop?'NO RUG !':b.bat?'NO SHORTS !':'BURN !','#ff5d8f');beep(300,.08);beep(600,.1,'triangle');hud()}
       else if(k==='wake'){playSong('boss');banner=150;bannerTxt=WORLDS[curW].boss+' appears!';beep(160,.3,'sawtooth',.05);setTimeout(()=>beep(120,.4,'sawtooth',.05),200)}
       else if(k==='bossHit'){const B=e[1];addXP(15);shake=10;spark(B.x+30,B.y+10,'#ffd23f',20);say(B.x+30,B.y-12,B.hp>0?B.hp+' to go!':'','#ffd23f');beep(200,.12,'square',.06);beep(400,.15,'triangle')}
-      else if(k==='bossDead'){const B=e[1];addXP(50);stopSong();shake=20;burned+=5;coins+=20;spark(B.x+30,B.y+20,'#ff8a3d',40);spark(B.x+30,B.y+20,'#ffd23f',30);say(B.x+30,B.y-20,'BOSS BURNED! +20 000','#ffd23f');[392,523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle',.06),i*90));hud()}
+      else if(k==='bossDead'){const B=e[1];addXP(50);addSta(40);drops.push({x:B.x+20,y:B.y,vy:-7,t:0,g:rollGear()});stopSong();shake=20;burned+=5;coins+=20;spark(B.x+30,B.y+20,'#ff8a3d',40);spark(B.x+30,B.y+20,'#ffd23f',30);say(B.x+30,B.y-20,'BOSS BURNED! +20 000','#ffd23f');[392,523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle',.06),i*90));hud()}
       else if(k==='throw')beep(140,.1,'square',.03);
       else if(k==='roar'){shake=Math.max(shake,5);beep(90,.25,'sawtooth',.05)}
       else if(k==='quake'){shake=Math.max(shake,8);beep(80,.2,'sawtooth',.05)}
@@ -781,6 +831,11 @@ function step(){
     for(const m of movers)mStep(m,tick);
     if(state==='dead'){P.vy+=.5;P.y+=P.vy}
     else if(state==='done'){rocket.vy-=.25;rocket.y+=rocket.vy;if(tick%2===0)parts.push({x:rocket.x+16,y:rocket.y+66,vx:(Math.random()-.5)*2,vy:2+Math.random()*2,life:25,c:Math.random()<.5?'#ff8a3d':'#ffd23f'})}
+  }
+  if(state==='play'){
+    if(GE.solar&&tick%30===0)addSta(GE.solar);
+    for(const d of drops){d.t++;if(d.t<45){d.vy+=.35;d.y+=d.vy}else{d.x+=(P.x-d.x)*.15;d.y+=(P.y-d.y)*.15;if(Math.abs(P.x-d.x)<16&&Math.abs(P.y-d.y)<16){d.got=1;gainGear(d.g)}}}
+    drops=drops.filter(d=>!d.got);
   }
   for(const p of parts){p.x+=p.vx;p.y+=p.vy;if(!p.txt&&!p.ng)p.vy+=.25;p.life--}
   parts=parts.filter(p=>p.life>0);
@@ -866,6 +921,12 @@ function drawSmiley(p){
   ctx.restore();
   if(PHY.swim&&!p.dead&&tick%40<2)parts.push({x:scx+p.face*6,y:p.y,vx:0,vy:-.8,life:40,c:'#bfefff',ng:1});
   if(p.x2>0&&!p.dead){ctx.fillStyle='#ffd23f';ctx.font="10px 'Lilita One',sans-serif";ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('x2',scx,p.y-8)}
+  if(!p.dead){
+    if(GE.crown){ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.moveTo(scx-7,p.y+2);ctx.lineTo(scx-7,p.y-6);ctx.lineTo(scx-3.5,p.y-2);ctx.lineTo(scx,p.y-8);ctx.lineTo(scx+3.5,p.y-2);ctx.lineTo(scx+7,p.y-6);ctx.lineTo(scx+7,p.y+2);ctx.fill()}
+    else if(GE.helmet){ctx.fillStyle='#c0c0d0';for(let i=-2;i<=2;i++){ctx.beginPath();ctx.moveTo(scx+i*5-3,p.y+3);ctx.lineTo(scx+i*5,p.y-5);ctx.lineTo(scx+i*5+3,p.y+3);ctx.fill()}}
+    if(GE.boots){ctx.fillStyle='#3fd1ff';ctx.fillRect(scx-10,p.y+p.h-3,8,4);ctx.fillRect(scx+2,p.y+p.h-3,8,4)}
+    if(GE.monocle){ctx.strokeStyle='#ffd23f';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(scx+4.5+p.face*2.5,scy-3.5,4,0,7);ctx.stroke()}
+  }
   if(p.shield>0&&!p.dead&&(p.shield>90||tick%10<6)){ctx.fillStyle='#5fd4ff22';ctx.strokeStyle='#5fd4ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(scx,scy,19,0,7);ctx.fill();ctx.stroke()}
 }
 function drawFud(b){
@@ -1096,6 +1157,8 @@ function draw(t){
   for(const b of bears)if(b.x>cam-2*T&&b.x<cam+vw+2*T)drawBear(b);
   if(boss&&(boss.awake||boss.x<cam+vw+T))drawBoss(boss);
   for(const q of proj)drawCandle(q);
+  for(const d of drops){const c=RAR[d.g.r].c;ctx.globalAlpha=.35+.2*Math.sin(tick*.2);ctx.fillStyle=c;ctx.beginPath();ctx.arc(d.x+12,d.y+8,18,0,7);ctx.fill();ctx.globalAlpha=1;
+    ctx.fillStyle='#6a3a1a';rr(d.x,d.y,24,17,3);ctx.fill();ctx.fillStyle=c;ctx.fillRect(d.x,d.y+5,24,3);ctx.fillRect(d.x+10,d.y+3,4,8)}
   for(const sh of shots){if(sh.fb){ctx.fillStyle='#ff8a3d66';ctx.beginPath();ctx.arc(sh.x+6,sh.y+6,10,0,7);ctx.fill();ctx.fillStyle='#ff5a1a';ctx.beginPath();ctx.arc(sh.x+6,sh.y+6,6.5,0,7);ctx.fill();ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(sh.x+6,sh.y+6,3.5,0,7);ctx.fill()}else{ctx.fillStyle='#ff335599';ctx.fillRect(sh.x-2,sh.y-2,sh.w+4,sh.h+4);ctx.fillStyle='#ffd0d8';ctx.fillRect(sh.x,sh.y,sh.w,sh.h)}}
   if(state!=='menu'){if(P.dash>0){ctx.globalAlpha=.3;for(let i=1;i<4;i++){ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(P.x+13-P.face*i*10,P.y+13,12,0,7);ctx.fill()}ctx.globalAlpha=1}
     if(!(P.inv>0&&!P.dash&&tick%8<4))drawSmiley(P)}
