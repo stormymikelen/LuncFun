@@ -102,9 +102,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .wr .wav{display:flex;align-items:center;gap:12px;background:var(--panel);border-radius:14px;padding:6px 12px;margin:10px 0}
 .wr .wav img{width:96px;height:96px;flex:none}
 .wr .wav p{margin:0;font-size:14px}
+.wr .wav .wtot{margin-top:6px;font-weight:800;color:#4fd66a;font-size:13px}
+.wr .dcard .wst{font-size:11px;line-height:1.25;color:#4fd66a;font-weight:800;text-align:center}
+.wr .dcard .wst:where(:only-child){}
 .wr .wslot{margin:10px 0 4px;font:400 18px/1 'Lilita One',system-ui,sans-serif;color:var(--gold)}
 .wr .wrow{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 6px;scrollbar-width:thin}
-.wr .dcard{flex:none;width:96px}
+.wr .dcard{flex:none;width:108px}
 .wr .dcard img{width:64px;height:64px}
 .wr .dcard.on{outline:3px solid #4fd66a;outline-offset:1px;background:#4fd66a22}
 .wr .none{display:grid;place-items:center;width:64px;height:64px;font-size:30px;color:#ffffff66}
@@ -268,7 +271,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 <div class="dex wr" id="wr" role="dialog" aria-modal="true" aria-labelledby="wrT" hidden>
   <div class="dbox">
     <div class="dhead"><h2 id="wrT">Wardrobe</h2><span>Game paused</span><button class="btn sm" id="wrClose" type="button">Done</button></div>
-    <div class="wav"><img id="wrImg" alt="Your smiley with the outfit you picked"><p>Pick what your smiley wears from the items found in this run. <b>All item bonuses stay active</b>, whatever you wear.</p></div>
+    <div class="wav"><img id="wrImg" alt="Your smiley with the outfit you picked"><div><p>Pick what your smiley wears from the items found in this run. <b>All item bonuses stay active</b>, whatever you wear.</p><p class="wtot" id="wrTot"></p></div></div>
     <div id="wrList"></div>
   </div>
 </div>
@@ -1070,6 +1073,13 @@ function itemPreview(id,locked){
   return prevCache[key]=c.toDataURL('image/png');
 }
 // ---------- wardrobe
+function fxText(fx,n){n=n||1;const o=[],pc=v=>'+'+Math.round(v*n*100)+'%';
+  for(const k in fx){const v=fx[k];if(!v)continue;
+    if(k==='xp')o.push(pc(v)+' XP');else if(k==='lunc')o.push(pc(v)+' LUNC');else if(k==='speed')o.push(pc(v)+' speed');else if(k==='jump')o.push(pc(v)+' jump');
+    else if(k==='pow')o.push(pc(v)+' power-ups');else if(k==='sta')o.push('+'+v*n+' stamina');else if(k==='armor')o.push('+'+25*v*n+' max HP');
+    else if(k==='coinSta')o.push('+'+v*n+' stamina/coin');else if(k==='regen')o.push('+'+2*v*n+' stamina/s');else if(k==='life')o.push('+'+v*n+' life');}
+  return o.join(' · ')||'Look only'}
+function totText(){const t={};for(const id in GE){const fx=GD[id].fx||{};for(const k in fx)t[k]=(t[k]||0)+fx[k]*GE[id]}return fxText(t)}
 const WRSLOTS=['skin','hat','eyes','face','neck','back','cape','hands','feet','pin'];
 let wrPrev='play';
 function wrCount(){return Object.keys(GE).length}
@@ -1081,20 +1091,21 @@ function openWardrobe(){
 function closeWardrobe(){if(state!=='wardrobe')return;$('wr').hidden=true;state=wrPrev;$('wrBtn').blur()}
 function buildWardrobe(){
   $('wrImg').src=avatarImg(GE,geOrder);
+  $('wrTot').textContent='Your item bonuses: '+totText();
   const L=$('wrList');L.replaceChildren();
   for(const slot of WRSLOTS){
     const own=GEAR.filter(g=>g.slot===slot&&GE[g.id]);if(!own.length)continue;
     const cur=lastOf(slot);
     const h=document.createElement('h3');h.className='wslot';h.textContent=SLOTN[slot]+(slot==='skin'?'s':'');
     const row=document.createElement('div');row.className='wrow';row.setAttribute('role','radiogroup');row.setAttribute('aria-label',SLOTN[slot]);
-    const opt=(id,label,img)=>{const b=document.createElement('button');b.type='button';b.className='dcard'+(cur===id?' on':'');b.setAttribute('role','radio');b.setAttribute('aria-checked',cur===id);
+    const opt=(id,label,img,st)=>{const b=document.createElement('button');b.type='button';b.className='dcard'+(cur===id?' on':'');b.setAttribute('role','radio');b.setAttribute('aria-checked',cur===id);
       if(id)b.style.setProperty('--rc',RAR[GD[id].r].c);
-      b.append(img);const nm=document.createElement('span');nm.textContent=label;b.append(nm);
+      b.append(img);const nm=document.createElement('span');nm.textContent=label;b.append(nm);if(st){const sm=document.createElement('small');sm.className='wst';sm.textContent=st;b.append(sm);b.setAttribute('aria-label',label+', '+st)}
       b.addEventListener('click',()=>{WR[slot]=id;beep(id?988:440,.06,'triangle',.05);buildWardrobe();const f=$('wrList').querySelector('[aria-label="'+SLOTN[slot]+'"] .on');if(f)f.focus()});
       row.append(b)};
     const no=document.createElement('i');no.className='none';no.setAttribute('aria-hidden','true');no.textContent=slot==='skin'?'☺':'∅';
     opt(null,slot==='skin'?'Classic':'Nothing',no);
-    for(const g of own){const im=document.createElement('img');im.alt='';im.src=itemPreview(g.id,false);opt(g.id,g.name+(GE[g.id]>1?' x'+GE[g.id]:''),im)}
+    for(const g of own){const im=document.createElement('img');im.alt='';im.src=itemPreview(g.id,false);opt(g.id,g.name+(GE[g.id]>1?' x'+GE[g.id]:''),im,fxText(g.fx||{},GE[g.id]))}
     L.append(h,row);
   }
 }
