@@ -117,6 +117,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 </section>
 </div>
 <script src="https://telegram.org/js/games.js"></script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -814,6 +815,8 @@ show('To the moon, smiley!',$('ovP').textContent,[['Play story',newGame],['Endle
 hud();
 requestAnimationFrame(loop);
 const qs=new URLSearchParams(location.search),D=qs.get('d'),SG=qs.get('s'),inTg=!!(D&&SG);
+const TWA=window.Telegram&&window.Telegram.WebApp,mini=!!(TWA&&TWA.initData);
+if(mini){try{TWA.ready();TWA.expand();if(TWA.disableVerticalSwipes)TWA.disableVerticalSwipes();if(TWA.setHeaderColor)TWA.setHeaderColor('#0b1442');if(TWA.setBackgroundColor)TWA.setBackgroundColor('#0b1442')}catch(e){}}
 let r403=false;
 const lbMsg=t=>{$('lbMsg').textContent=t;$('lbMsg').hidden=!t};
 function renderLb(rows){
@@ -827,7 +830,7 @@ function renderLb(rows){
   lbMsg(rows.length?'':'Nobody yet. Be the first smiley on the Moon!');
 }
 async function loadTop(){
-  if(!inTg){lbMsg('Open the game from Telegram (type /play in the group) to join the leaderboard.');return}
+  if(!inTg){lbMsg(mini?'Your best score is saved on this device. To compete with the group, play from the /play game card in the group chat.':'Open the game from Telegram (type /play in the group) to join the leaderboard.');return}
   try{const r=await fetch('/highscores?'+new URLSearchParams({d:D,s:SG}));if(!r.ok)throw 0;const j=await r.json();renderLb(j.scores||[])}
   catch(e){lbMsg(r403?'This game link has expired: tap Play again in Telegram.':'Could not load the leaderboard right now.')}
 }
@@ -835,7 +838,7 @@ async function boardOnEnd(){
   const m=$('subMsg'),score=endRun.coins*1000;
   if(endRun.auto){m.textContent='Auto mode was used: this score is not saved.';return}
   if(endRun.mode!=='story')return;
-  if(!inTg){m.textContent='Play from Telegram to save your score.';return}
+  if(!inTg){m.textContent=mini?'Best score saved on this device. Use /play in the group for the group leaderboard.':'Play from Telegram to save your score.';return}
   if(!score)return;
   m.textContent='Saving your score in Telegram…';
   try{
