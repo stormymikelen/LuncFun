@@ -111,6 +111,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .legal .lgtxt{max-width:680px;margin:8px auto 0;font-size:14px;line-height:1.5}
 .legal .lgtxt h3{font:400 18px/1.2 'Lilita One',system-ui,sans-serif;color:var(--gold);margin:16px 0 4px}
 .legal .lgtxt p{margin:0;background:var(--panel);border-radius:12px;padding:8px 12px}
+.legal .lgtxt .lgdate{background:none;padding:0 2px;font-size:12px;opacity:.75}
 .gate{z-index:60;display:grid;place-items:center}.gate[hidden]{display:none}
 .gate .dbox{max-width:460px;margin:auto;background:var(--panel);border:2px solid var(--gold);border-radius:18px;padding:18px 16px}
 .gate h2{font:400 28px/1.1 'Lilita One',system-ui,sans-serif;color:var(--gold);margin:0 0 10px;text-align:center}
@@ -283,20 +284,25 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   <div class="dbox">
     <div class="dhead"><h2 id="lgT">Legal &amp; privacy</h2><span></span><button class="btn sm" id="lgClose" type="button">Close</button></div>
     <div class="lgtxt">
+      <p class="lgdate">Last updated: 13 December 2026</p>
       <h3>Adults only · just a game</h3>
       <p>Lunc Fun Smiley Run is a free, independent fan game for the Lunc Fun / Rotti community. It is meant for adults (18+, or the age of majority where you live) and is not directed at children. There are no purchases, no ads and no in-app payments.</p>
       <h3>In-game LUNC are not crypto</h3>
       <p>The "LUNC", coins, items, skins, gear and Dex entries in the game are fictional points. They have no monetary value, exist only inside the game and cannot be bought, sold, withdrawn, transferred or exchanged for money, tokens, NFTs or anything else. They are not crypto-assets, e-money or financial instruments.</p>
       <h3>No rewards, no promises</h3>
-      <p>Playing, scores, leaderboard ranks and items give no right to any prize, airdrop, token, payout or other reward, now or later. There is no stake and nothing to win: this is not a lottery, a bet or a gambling game.</p>
+      <p>Playing, scores, leaderboard ranks and items give no right to any prize, airdrop, token, payout or other reward, now or later. There is no stake and nothing to win: this is not a lottery, a bet or a gambling game. The leaderboard is only for fun: there are no contests and no prizes linked to it.</p>
       <h3>Not financial advice</h3>
       <p>Nothing in the game is investment, financial, legal or tax advice, nor an offer, promotion or solicitation for any crypto-asset or crypto-asset service. Crypto-assets are risky: you can lose all the money you put in. Do your own research.</p>
       <h3>Not affiliated</h3>
-      <p>Not affiliated with, endorsed or sponsored by Terraform Labs, Telegram or any exchange. Names are only used for community fun.</p>
+      <p>Not affiliated with, endorsed or sponsored by Terraform Labs, Telegram or any exchange. Names are only used for community fun, and no official logo of these companies or projects is used.</p>
       <h3>Your data</h3>
       <p id="lgData"></p>
+      <h3>Publisher and hosting</h3>
+      <p>Published as a non-commercial hobby project by the admins of the Lunc Fun / Rotti Telegram group (@luncrotti). Game page hosted by GitHub Pages: GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. Telegram bot server hosted by Render: Render Services, Inc., San Francisco, CA, USA.</p>
+      <h3>Credits</h3>
+      <p>Title font: Archivo Black, copyright 2017 The Archivo Black Project Authors (Omnibus-Type), used under the SIL Open Font License 1.1. Game, art and music: original work made for the Lunc Fun / Rotti community.</p>
       <h3>Questions</h3>
-      <p>Ask the admins of the Lunc Fun / Rotti Telegram group.</p>
+      <p>Ask the admins of the Lunc Fun / Rotti Telegram group (@luncrotti).</p>
     </div>
   </div>
 </div>
@@ -1762,15 +1768,13 @@ G=buildLevel(1);setWorld(0);
 setMusic(musicOn);resetRun();
 const TITLE_TXT=$('ovP').textContent,TITLE_BTNS=()=>[['Play story',newGame],['Endless run',startEndless],['Dex',()=>{ov.hidden=false;openDex()}]];
 function showTitle(){show('To the moon, smiley!',TITLE_TXT,TITLE_BTNS(),false);const n=document.createElement('small');n.className='ovNote';n.append('18+ fan game. In-game LUNC are points with no value: no rewards, no crypto. ');const b=document.createElement('button');b.type='button';b.textContent='Legal & privacy';b.addEventListener('click',openLegal);n.append(b);$('ovP').append(n)}
-const TERMS_V='1';
-function termsOk(){try{return localStorage.getItem('luncfun-terms')===TERMS_V}catch(e){return false}}
 function gateSync(){$('gtOk').disabled=!($('gtAge').checked&&$('gtTerms').checked)}
 $('gtAge').addEventListener('change',gateSync);$('gtTerms').addEventListener('change',gateSync);
 $('gtRead').addEventListener('click',e=>{e.preventDefault();openLegal()});
-$('gtOk').addEventListener('click',()=>{if($('gtOk').disabled)return;try{localStorage.setItem('luncfun-terms',TERMS_V)}catch(e){}$('gate').hidden=true;const f=$('ovBtns').firstChild;if(f&&f.focus)f.focus()});
+$('gtOk').addEventListener('click',()=>{if($('gtOk').disabled)return;$('gate').hidden=true;const f=$('ovBtns').firstChild;if(f&&f.focus)f.focus()});
 $('gtNo').addEventListener('click',()=>{$('gtAge').checked=false;gateSync();$('gtMsg').textContent='Sorry, this game is for adults only.'});
 showTitle();
-if(!termsOk()){$('gate').hidden=false;$('gtAge').focus()}
+$('gtAge').checked=false;$('gtTerms').checked=false;gateSync();$('gate').hidden=false;$('gtAge').focus();
 hud();
 requestAnimationFrame(loop);
 const qs=new URLSearchParams(location.search),D=qs.get('d'),SG=qs.get('s'),inTg=!!(D&&SG);

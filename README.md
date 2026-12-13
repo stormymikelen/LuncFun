@@ -56,8 +56,19 @@ Un bot Telegram ne peut avoir qu'un seul programme qui lit ses messages, en poll
 
 The game shows a "Legal & privacy" screen (link on the title screen):
 
-- free fan game for adults (18+, or the age of majority where they live), with no purchases, no ads and no payments;
+- at every launch, players must confirm they are 18+ (or the age of majority where they live) and accept the terms before playing;
+- free fan game for adults, with no purchases, no ads and no payments;
 - in-game "LUNC", items, skins and Dex entries are fictional points with no value; they cannot be transferred or exchanged and are not crypto-assets;
-- no reward, airdrop or prize is promised; there is no stake, so it is not a gambling game;
+- no reward, airdrop or prize is promised; there is no stake, so it is not a gambling game; the leaderboard has no contests and no prizes;
 - no financial advice and no offer of crypto-assets; not affiliated with Terraform Labs, Telegram or any exchange;
 - data: no account, no trackers, no analytics cookies and no Google Fonts; progress stays in the player's browser; the story score is sent to Telegram for its native leaderboard; the server has no database (it only keeps the time of the last score in memory for 5 seconds to block spam).
+- publisher (admins of @luncrotti) and hosts (GitHub Pages, Render) are named; the terms show their last update date;
+- title font: Archivo Black (SIL Open Font License 1.1), see `FONT-LICENSE-OFL.txt`.
+
+### Admin checklist to stay compliant
+
+- Keep the leaderboard just for fun: no prizes, giveaways or airdrops linked to scores. A prize contest needs proper free-entry rules, and crypto prizes can bring crypto-asset rules into play.
+- In the group and in bot messages, never say "play to earn", "earn LUNC" or "buy LUNC to play". Keep the game separate from any promotion of crypto.
+- Add the game link (https://stormymikelen.github.io/LuncFun/) to the bot description with BotFather (`/setdescription`), with a line such as "Terms and privacy: open the game and tap Legal & privacy".
+- Do not add official logos of Terra Classic, Terraform Labs or any exchange to the game; use only the LUNC name and your own Lunc Fun logo.
+- If you change how data is handled, update the Legal & privacy screen and its "Last updated" date.
