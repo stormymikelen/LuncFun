@@ -60,6 +60,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .card.chosen{background:#1f5a3a;outline:4px solid #4fd66a;outline-offset:2px;box-shadow:0 0 28px #4fd66a;transform:scale(1.05);transition:transform .2s}
 .autoBtn{position:absolute;right:8px;bottom:8px;font:400 14px 'Lilita One',system-ui,sans-serif;min-height:36px;padding:4px 12px;border-radius:99px;border:2px solid var(--gold);background:#0b1442d9;color:var(--gold);cursor:pointer}
 .autoBtn[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.autoBtn{z-index:3}.ov,.pick{z-index:2}
 .muteBtn{position:absolute;top:10px;right:6px;width:36px;height:36px;border-radius:50%;border:2px solid var(--gold);background:#0b1442d9;color:var(--gold);display:grid;place-items:center;cursor:pointer;padding:0}
 .muteBtn .slash{display:none}.muteBtn.off{opacity:.75}.muteBtn.off .slash{display:inline}
 .muteBtn:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
@@ -137,7 +138,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   </div>
   <div><div class="skBtns" id="skBtns"></div><button class="jump" data-k="j" aria-label="Jump">Jump</button></div>
 </div>
-<p class="help">Keyboard: arrows or A/D to move, Space or W to jump. Hold jump to jump higher, tap it again to swim in the ocean, hold it to fly with the rocket power-up. Stomp each boss to unlock its rocket. Spiky bears can't be stomped: jump over them or zap them with Laser Eyes. Auto button or P: the smiley plays by itself (no leaderboard). Music button or M: music on or off. Pick a starting skill, then earn XP from coins, enemies and bosses: each level lets you pick 1 of 3 skills (key 1, 2 or 3). Active skills cost stamina (blue bar), which refills with every coin: use them with their buttons or keys 1 to 4 (E or Shift for the first). Every boss drops a random piece of gear, outfit or skin that your smiley wears. In endless mode, random bosses attack and drop lots of loot. At the end of a run you get a poster of your smiley, and a square Telegram avatar, to download.</p>
+<p class="help">Keyboard: arrows or A/D to move, Space or W to jump. Hold jump to jump higher, tap it again to swim in the ocean, hold it to fly with the rocket power-up. Stomp each boss to unlock its rocket. Spiky bears can't be stomped: jump over them or zap them with Laser Eyes. Auto button or P: the smiley plays by itself and moves on to the next world on its own (no leaderboard). Music button or M: music on or off. Pick a starting skill, then earn XP from coins, enemies and bosses: each level lets you pick 1 of 3 skills (key 1, 2 or 3). Active skills cost stamina (blue bar), which refills with every coin: use them with their buttons or keys 1 to 4 (E or Shift for the first). Every boss drops a random piece of gear, outfit or skin that your smiley wears. In endless mode, random bosses attack and drop lots of loot. At the end of a run you get a poster of your smiley, and a square Telegram avatar, to download.</p>
 
 <style>
 .lb{margin-top:22px;background:var(--panel);border-radius:18px;padding:16px clamp(14px,3vw,24px);border:2px solid #ffd23f44}
@@ -674,7 +675,7 @@ function die(){
     if(mode==='endless'){
       if(!autoUsed&&dist>bestD){bestD=dist;try{localStorage.setItem('luncfun-bestd',bestD)}catch(e){}}hud();
       show('Run over',`You ran ${dist} m, reached ${WORLDS[curW].name} and grabbed ${fmt(coins)} LUNC.`,[['Run again',startEndless],['Story mode',newGame],['My poster',()=>{ov.hidden=false;showPoster(lastTitle)}]],false);lastTitle=`Endless run: ${dist} m`;showPoster(lastTitle);
-    }else if(lives>0)show('Ouch!',`The smiley took a hit. ${lives} ${lives>1?'lives':'life'} left.`,[['Try again',()=>{coins=startCoins;burned=startBurned;loadLevel(lvlN)}]],false);
+    }else if(lives>0)show('Ouch!',`The smiley took a hit. ${lives} ${lives>1?'lives':'life'} left.`,[['Try again',()=>{coins=startCoins;burned=startBurned;loadLevel(lvlN)}]],false,true);
     else{saveBest();lastTitle='Game over in '+WORLDS[curW].name;show('Game over',`You collected ${fmt(coins)} LUNC and burned ${burned} enemies. The bears won this time.`,[['Play again',newGame],['Endless run',startEndless],['My poster',()=>{ov.hidden=false;showPoster(lastTitle)}]],true);showPoster(lastTitle)}
   },1000);
 }
@@ -682,7 +683,7 @@ function finishLevel(){
   for(const d of drops)gainGear(d.g);drops=[];
   state='done';stopSong();P.hidden=true;rocket.fly=true;[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle',.06),i*120));
   setTimeout(()=>{
-    if(lvlN<LEVELS)show(`World ${lvlN} complete!`,`${fmt(coins)} LUNC in the wallet so far. Next stop: ${WORLDS[lvlN].name}.${Object.keys(GE).length?' Gear: '+gearList()+'.':''}`,[['Next world',()=>loadLevel(lvlN+1)]],false);
+    if(lvlN<LEVELS)show(`World ${lvlN} complete!`,`${fmt(coins)} LUNC in the wallet so far. Next stop: ${WORLDS[lvlN].name}.${Object.keys(GE).length?' Gear: '+gearList()+'.':''}`,[['Next world',()=>loadLevel(lvlN+1)]],false,true);
     else{saveBest();lastTitle='Reached the Moon!';show('LUNC reached the Moon!',`Well done! ${fmt(coins)} LUNC collected and ${burned} enemies burned across 8 worlds. Lunc Fun forever.`,[['Play again',newGame],['Endless run',startEndless],['My poster',()=>{ov.hidden=false;showPoster(lastTitle)}]],true);showPoster(lastTitle)}
   },1600);
 }
@@ -785,7 +786,9 @@ $('pdl').addEventListener('click',async()=>{
   try{const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();m.textContent=av?'Download started. In Telegram: Settings, then Set Profile Photo.':'Download started. On a phone, you can also long-press the image.'}
   catch(e){m.textContent='Long-press the image to save it.'}
 });
-function show(t,p,btns,sub){
+let ovTimer=0;
+function show(t,p,btns,sub,autoGo){
+  clearTimeout(ovTimer);
   $('ovT').textContent=t;$('ovP').textContent=p;
   const box=$('ovBtns');box.replaceChildren();
   btns.forEach(([label,act],i)=>{const b=document.createElement('button');b.type='button';b.className=i?'btn alt':'btn';b.textContent=label;b.addEventListener('click',()=>{initAudio();ov.hidden=true;act()});box.append(b)});
@@ -793,6 +796,11 @@ function show(t,p,btns,sub){
   endRun={coins,burned,lvl:lvlN,auto:autoUsed,mode};
   if(state!=='menu')box.firstChild.focus();
   if(sub)boardOnEnd();
+  if(autoGo&&auto){ // auto mode moves on by itself, with a visible countdown
+    const b=box.firstChild,base=b.textContent;let n=3;
+    const go=()=>{if(ov.hidden||!auto||!b.isConnected){b.textContent=base;return}if(n<=0){b.textContent=base;b.click();return}b.textContent=base+' ('+n+')';n--;ovTimer=setTimeout(go,1000)};
+    ovTimer=setTimeout(go,300);
+  }
 }
 
 // ---------- input
@@ -802,7 +810,7 @@ const km={ArrowLeft:'l',KeyA:'l',KeyQ:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'j',Sp
 addEventListener('keydown',e=>{const k=km[e.code];if(k&&ov.hidden){e.preventDefault();if(!e.repeat)press(k)}});
 addEventListener('keyup',e=>{const k=km[e.code];if(k&&k!=='s')keys[k]=0});
 addEventListener('keydown',e=>{if(!/^Digit[1-4]$/.test(e.code))return;const i=+e.code[5]-1;if(state==='choose')choose(i);else if(state==='play'&&P&&ov.hidden){P.skq=actList()[i]||false}});
-addEventListener('keydown',e=>{if(e.code==='KeyP'&&ov.hidden&&!e.repeat)setAuto(!auto)});
+addEventListener('keydown',e=>{if(e.code==='KeyP'&&!e.repeat&&(ov.hidden||state==='done'||state==='dead'))setAuto(!auto)});
 $('autoBtn').addEventListener('click',e=>{setAuto(!auto);e.currentTarget.blur()});
 $('muteBtn').addEventListener('click',e=>{initAudio();audioGraph();setMusic(!musicOn);if(musicOn&&state==='play')playSong(boss&&boss.awake&&!boss.dead?'boss':WORLDS[curW].song);e.currentTarget.blur()});
 addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat&&e.target.tagName!=='INPUT')$('muteBtn').click()});
