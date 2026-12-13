@@ -137,7 +137,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   </div>
   <div><div class="skBtns" id="skBtns"></div><button class="jump" data-k="j" aria-label="Jump">Jump</button></div>
 </div>
-<p class="help">Keyboard: arrows or A/D to move, Space or W to jump. Hold jump to jump higher, tap it again to swim in the ocean, hold it to fly with the rocket power-up. Stomp each boss to unlock its rocket. Spiky bears can't be stomped: jump over them or zap them with Laser Eyes. Auto button or P: the smiley plays by itself (no leaderboard). Music button or M: music on or off. Pick a starting skill, then earn XP from coins, enemies and bosses: each level lets you pick 1 of 3 skills (key 1, 2 or 3). Active skills cost stamina (blue bar), which refills with every coin: use them with their buttons or keys 1 to 4 (E or Shift for the first). Every boss drops a random piece of gear, outfit or skin that your smiley wears. In endless mode, random bosses attack and drop lots of loot. At the end of a run you get a poster of your smiley to download.</p>
+<p class="help">Keyboard: arrows or A/D to move, Space or W to jump. Hold jump to jump higher, tap it again to swim in the ocean, hold it to fly with the rocket power-up. Stomp each boss to unlock its rocket. Spiky bears can't be stomped: jump over them or zap them with Laser Eyes. Auto button or P: the smiley plays by itself (no leaderboard). Music button or M: music on or off. Pick a starting skill, then earn XP from coins, enemies and bosses: each level lets you pick 1 of 3 skills (key 1, 2 or 3). Active skills cost stamina (blue bar), which refills with every coin: use them with their buttons or keys 1 to 4 (E or Shift for the first). Every boss drops a random piece of gear, outfit or skin that your smiley wears. In endless mode, random bosses attack and drop lots of loot. At the end of a run you get a poster of your smiley, and a square Telegram avatar, to download.</p>
 
 <style>
 .lb{margin-top:22px;background:var(--panel);border-radius:18px;padding:16px clamp(14px,3vw,24px);border:2px solid #ffd23f44}
@@ -166,12 +166,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pbox img{max-width:100%;max-height:68svh;border-radius:14px;box-shadow:0 0 0 3px var(--gold),0 14px 40px #000a;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto}
 .pbox h2{font:400 26px/1.1 'Lilita One',system-ui,sans-serif;color:var(--gold);margin:0}
 .pbox small{min-height:1.2em;color:var(--gold);font-weight:700}
+.pbox img.round{border-radius:50%;max-height:56svh}
 </style>
 <div class="poster" id="poster" role="dialog" aria-modal="true" aria-labelledby="pT" hidden>
   <div class="pbox">
     <h2 id="pT">Your run poster</h2>
     <img id="pimg" alt="Poster of your smiley wearing everything collected during the run, with its stats">
-    <div class="ovBtns"><button class="btn" id="pdl" type="button">Download</button><button class="btn alt" id="pclose" type="button">Close</button></div>
+    <div class="ovBtns"><button class="btn sm" id="pvP" type="button" aria-pressed="true">Poster</button><button class="btn sm alt" id="pvA" type="button" aria-pressed="false">Telegram avatar</button></div>
+    <div class="ovBtns"><button class="btn" id="pdl" type="button">Download poster</button><button class="btn alt" id="pclose" type="button">Close</button></div>
     <small id="pmsg" aria-live="polite"></small>
   </div>
 </div>
@@ -702,7 +704,7 @@ function endlessTick(){
 
 const ov=$('ov');let endRun=null,lastTitle='';
 // ---------- end-of-run poster
-let posterBlob=null,posterUrl=null,dlNS=null;
+let posterBlob=null,posterUrl=null,avatarBlob=null,avatarUrl=null,pView='poster',dlNS=null;
 (async()=>{try{if(window.claude&&window.claude.use)dlNS=await window.claude.use('downloads')}catch(e){}})();
 function chipRow(x,items,y,font,maxY){
   x.font=font;let cx=60;const h=42;
@@ -743,18 +745,45 @@ function makePoster(title){
   x.fillText('Lunc Fun Smiley Run · stormymikelen.github.io/LuncFun',PW/2,PH-23);
   return c;
 }
+function makeAvatar(){
+  // Square image for a Telegram profile photo: everything important stays inside the centre circle
+  const Wd=WORLDS[curW],S2=1024,c=document.createElement('canvas');c.width=S2;c.height=S2;const x=c.getContext('2d');
+  const g=x.createRadialGradient(S2/2,S2*.42,60,S2/2,S2/2,S2*.72);g.addColorStop(0,Wd.sky[2]);g.addColorStop(.55,Wd.sky[1]);g.addColorStop(1,Wd.sky[0]);x.fillStyle=g;x.fillRect(0,0,S2,S2);
+  x.fillStyle='#fff';for(const s of stars){x.globalAlpha=.25+.3*s.s/2.5;x.fillRect(s.x*S2,s.y*S2*.8,s.r*2.4,s.r*2.4)}x.globalAlpha=1;
+  x.fillStyle=Wd.hills[0];x.beginPath();x.moveTo(0,S2);for(let i=0;i<=S2;i+=16)x.lineTo(i,760-Math.sin(i*.007)*40);x.lineTo(S2,S2);x.fill();
+  x.fillStyle=Wd.gnd[0];x.fillRect(0,850,S2,S2-850);x.fillStyle=Wd.top;x.fillRect(0,850,S2,16);
+  x.strokeStyle='#ffd23f';x.lineWidth=14;x.globalAlpha=.9;x.beginPath();x.arc(S2/2,S2/2,S2/2-20,0,7);x.stroke();x.globalAlpha=1;
+  const oldCtx=ctx,oldPHY=PHY;ctx=x;PHY=PHYS.normal;
+  try{x.save();x.translate(S2/2,520);x.scale(19,19);x.translate(-13,-13);
+    drawSmiley({x:0,y:0,w:26,h:26,vx:1.6,vy:0,on:true,face:1,dead:false,hidden:false,jet:0,shield:0,mag:0,wing:0,laser:0,turbo:0,x2:0,inv:0,dash:0});x.restore()}
+  finally{ctx=oldCtx;PHY=oldPHY}
+  return c;
+}
+function setPView(v){
+  pView=v;const u=v==='avatar'?avatarUrl:posterUrl;if(u)$('pimg').src=u;
+  $('pimg').classList.toggle('round',v==='avatar');
+  $('pvP').className=v==='poster'?'btn sm':'btn sm alt';$('pvA').className=v==='avatar'?'btn sm':'btn sm alt';
+  $('pvP').setAttribute('aria-pressed',v==='poster');$('pvA').setAttribute('aria-pressed',v==='avatar');
+  $('pdl').textContent=v==='avatar'?'Download avatar':'Download poster';
+  $('pT').textContent=v==='avatar'?'Your Telegram avatar':'Your run poster';
+  $('pmsg').textContent=v==='avatar'?'Square 1024×1024 image, ready to use as your Telegram profile photo.':'';
+}
 function showPoster(title){
   try{
     const c=makePoster(title);
-    c.toBlob(b=>{if(!b)return;posterBlob=b;if(posterUrl)URL.revokeObjectURL(posterUrl);posterUrl=URL.createObjectURL(b);$('pimg').src=posterUrl;$('pmsg').textContent='';$('poster').hidden=false;$('pdl').focus()},'image/png');
+    makeAvatar().toBlob(b=>{if(!b)return;avatarBlob=b;if(avatarUrl)URL.revokeObjectURL(avatarUrl);avatarUrl=URL.createObjectURL(b);if(pView==='avatar')$('pimg').src=avatarUrl},'image/png');
+    c.toBlob(b=>{if(!b)return;posterBlob=b;if(posterUrl)URL.revokeObjectURL(posterUrl);posterUrl=URL.createObjectURL(b);setPView('poster');$('poster').hidden=false;$('pdl').focus()},'image/png');
   }catch(e){}
 }
 $('pclose').addEventListener('click',()=>{$('poster').hidden=true;const f=$('ovBtns').firstChild;if(f&&f.focus)f.focus()});
+$('pvP').addEventListener('click',()=>setPView('poster'));
+$('pvA').addEventListener('click',()=>setPView('avatar'));
 $('pdl').addEventListener('click',async()=>{
-  const m=$('pmsg');if(!posterBlob)return;
-  if(dlNS){try{await dlNS.save({filename:'lunc-fun-smiley-run.png',data:posterBlob});m.textContent='Saved!'}catch(e){m.textContent=e&&e.code==='declined'?'':'Download is not available here: long-press the poster to save it.'}return}
-  try{const a=document.createElement('a');a.href=posterUrl;a.download='lunc-fun-smiley-run.png';document.body.append(a);a.click();a.remove();m.textContent='Download started. On a phone, you can also long-press the poster.'}
-  catch(e){m.textContent='Long-press the poster to save it.'}
+  const m=$('pmsg'),av=pView==='avatar',blob=av?avatarBlob:posterBlob,url=av?avatarUrl:posterUrl,name=av?'lunc-fun-avatar.png':'lunc-fun-smiley-run.png';
+  if(!blob)return;
+  if(dlNS){try{await dlNS.save({filename:name,data:blob});m.textContent='Saved!'}catch(e){m.textContent=e&&e.code==='declined'?'':'Download is not available here: long-press the image to save it.'}return}
+  try{const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();m.textContent=av?'Download started. In Telegram: Settings, then Set Profile Photo.':'Download started. On a phone, you can also long-press the image.'}
+  catch(e){m.textContent='Long-press the image to save it.'}
 });
 function show(t,p,btns,sub){
   $('ovT').textContent=t;$('ovP').textContent=p;
