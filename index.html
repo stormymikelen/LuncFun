@@ -29,10 +29,21 @@ h1{font:400 clamp(26px,5vw,40px)/1.05 'Lilita One',system-ui,sans-serif;margin:0
 h1 span{color:var(--ink)}
 .best{font-size:14px;opacity:.85}
 .stage{position:relative;height:min(64vh,540px);min-height:260px;border-radius:18px;overflow:hidden;background:#070d30;box-shadow:0 0 0 3px var(--gold),0 12px 40px #0008;touch-action:none}
-@media(max-width:600px){.stage{height:max(260px,calc(100svh - 250px))}}
+@media(max-width:600px){
+  header{display:none}
+  .wrap{padding:4px 4px 12px}
+  .stage{height:max(260px,calc(100svh - 104px));border-radius:12px;box-shadow:0 0 0 2px var(--gold)}
+  .pill{font-size:12px;padding:0 7px}
+  .opt{display:none!important}
+}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.hud{position:absolute;top:8px;left:8px;right:60px;display:flex;gap:6px;flex-wrap:wrap;pointer-events:none}
-.pill{background:#0b1442d9;border:2px solid #ffd23f66;border-radius:99px;padding:2px 11px;font-weight:800;font-size:14px;white-space:nowrap}
+.hud{position:absolute;top:12px;left:6px;right:46px;display:flex;gap:4px;flex-wrap:wrap;pointer-events:none}
+.bars{position:absolute;top:0;left:0;right:0;display:flex;flex-direction:column;gap:1px;pointer-events:none}
+.bars>i{display:block;height:4px;background:#0b144299}.bars>i[hidden]{display:none}
+.bars i i{display:block;height:100%;width:0;transition:width .2s}.bxp i{background:#4fd66a}.bst i{background:#3fd1ff;width:100%}
+.ovBest{color:var(--gold);font-weight:800}
+.pill{background:#0b1442cc;border:1.5px solid #ffd23f55;border-radius:99px;padding:1px 9px;font-weight:800;font-size:13px;line-height:1.45;white-space:nowrap}
+.pill svg{vertical-align:-1px}
 .pill b{color:var(--gold)}
 .xpbar{display:inline-block;width:64px;height:9px;border-radius:4px;background:#ffffff26;margin-left:6px;vertical-align:middle;overflow:hidden}
 .xpbar i{display:block;height:100%;width:0;background:#4fd66a;transition:width .2s}
@@ -47,9 +58,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .card b{font:400 18px/1.1 'Lilita One',system-ui,sans-serif;color:#fff}
 .card:hover,.card:focus-visible{background:#22308a;outline:3px solid #4fd66a;outline-offset:2px}
 .card.chosen{background:#1f5a3a;outline:4px solid #4fd66a;outline-offset:2px;box-shadow:0 0 28px #4fd66a;transform:scale(1.05);transition:transform .2s}
-.autoBtn{position:absolute;right:10px;bottom:10px;font:400 16px 'Lilita One',system-ui,sans-serif;min-height:44px;padding:6px 16px;border-radius:99px;border:2px solid var(--gold);background:#0b1442d9;color:var(--gold);cursor:pointer}
+.autoBtn{position:absolute;right:8px;bottom:8px;font:400 14px 'Lilita One',system-ui,sans-serif;min-height:36px;padding:4px 12px;border-radius:99px;border:2px solid var(--gold);background:#0b1442d9;color:var(--gold);cursor:pointer}
 .autoBtn[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
-.muteBtn{position:absolute;top:6px;right:8px;width:44px;height:44px;border-radius:50%;border:2px solid var(--gold);background:#0b1442d9;color:var(--gold);display:grid;place-items:center;cursor:pointer;padding:0}
+.muteBtn{position:absolute;top:10px;right:6px;width:36px;height:36px;border-radius:50%;border:2px solid var(--gold);background:#0b1442d9;color:var(--gold);display:grid;place-items:center;cursor:pointer;padding:0}
 .muteBtn .slash{display:none}.muteBtn.off{opacity:.75}.muteBtn.off .slash{display:inline}
 .muteBtn:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
 .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;background:radial-gradient(circle at 50% 40%,#1b2a80ee,#070d30f2);overflow:auto}
@@ -78,22 +89,23 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   <div class="hud">
     <span class="pill"><span id="hL">World</span> <b id="hLvl">1/8</b></span>
     <span class="pill"><b id="hCoin">0</b> LUNC</span>
-    <span class="pill">Burned <b id="hBurn">0</b></span>
-    <span class="pill">Lives <b id="hLife">3</b></span>
-    <span class="pill">XP Lv <b id="hXp">1</b><i class="xpbar"><i id="xpFill"></i></i></span>
-    <span class="pill" id="hSt" hidden>Stamina <b id="stVal">100</b><i class="xpbar st"><i id="stFill"></i></i></span>
-    <span class="pill" id="hSk" hidden></span>
-    <span class="pill" id="hGear" hidden>Gear <b id="gearN">0</b></span>
+    <span class="pill" aria-label="Lives"><svg width="12" height="11" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21 2.5 11.5A6 6 0 0 1 12 4a6 6 0 0 1 9.5 7.5z" fill="#ff5d8f"/></svg> <b id="hLife">3</b></span>
+    <span class="pill">Lv <b id="hXp">1</b></span>
+    <span class="pill opt">Burned <b id="hBurn">0</b></span>
+    <span class="pill opt" id="hSk" hidden></span>
+    <span class="pill opt" id="hGear" hidden>Gear <b id="gearN">0</b></span>
     <span class="pill" id="hPow" hidden></span>
   </div>
+  <div class="bars" aria-hidden="true"><i class="bxp"><i id="xpFill"></i></i><i class="bst" id="hSt" hidden><i id="stFill"></i></i></div>
   <button class="autoBtn" id="autoBtn" type="button" aria-pressed="false">Auto</button>
-  <button class="muteBtn" id="muteBtn" type="button" aria-pressed="true" aria-label="Music on"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/><path class="slash" d="M3 3l18 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  <button class="muteBtn" id="muteBtn" type="button" aria-pressed="true" aria-label="Music on"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="18" r="3" fill="currentColor"/><circle cx="17" cy="16" r="3" fill="currentColor"/><path class="slash" d="M3 3l18 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
   <div class="pick" id="pick" hidden>
     <h3 id="pickT">Level up! Pick a skill</h3>
     <div class="cards" id="cards"></div>
   </div>
   <div class="ov" id="ov">
     <h2 id="ovT">To the moon, smiley!</h2>
+    <small id="ovBest" class="ovBest"></small>
     <p id="ovP">Run through 8 worlds, ride moving platforms, grab power-ups from the pink ! blocks and burn the boss guarding each rocket. Or see how far you get in the endless run.</p>
     <div class="sub" id="sub" hidden>
       <small id="subMsg" aria-live="polite"></small>
@@ -104,7 +116,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 </div>
 
 <style>
-.pad{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;touch-action:none}
+.pad{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px;touch-action:none}
+@media(max-width:600px){.pad button{width:64px!important;height:64px!important}.pad .jump{width:80px!important;height:80px!important}.pad .skBtns .skill{width:52px!important;height:38px!important}.pad div{gap:10px!important}}
 .pad div{display:flex;gap:14px}
 .pad button{width:74px;height:74px;border-radius:50%;border:3px solid var(--gold);background:var(--panel);color:var(--gold);display:grid;place-items:center;touch-action:none;cursor:pointer;padding:0}
 .pad button.on{background:var(--gold);color:var(--panel)}
@@ -154,7 +167,8 @@ const $=id=>document.getElementById(id);
 const cv=$('cv'),ctx=cv.getContext('2d'),stage=$('stage');
 const T=32,ROWS=12,LEVELS=8;
 let W=0,H=0,scale=1,dpr=1;
-function resize(){dpr=Math.min(window.devicePixelRatio||1,2);W=stage.clientWidth;H=stage.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);scale=H/(ROWS*T)}
+let offY=0;
+function resize(){dpr=Math.min(window.devicePixelRatio||1,2);W=stage.clientWidth;H=stage.clientHeight;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);scale=Math.min(H/(ROWS*T),W/(7.5*T));offY=H-ROWS*T*scale}
 const ro=new ResizeObserver(resize);ro.observe(stage);resize();
 const rng=s=>()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296};
 const md=(a,m)=>((a%m)+m)%m;
@@ -263,8 +277,8 @@ let lvlN=1,lives=3,coins=0,burned=0,startCoins=0,startBurned=0,best=0,bestD=0,di
 try{best=+localStorage.getItem('luncfun-best')||0;bestD=+localStorage.getItem('luncfun-bestd')||0}catch(e){}
 const fmt=v=>(v*1000).toLocaleString('en-US');
 function hud(){
-  $('hL').textContent=mode==='endless'?'Run':'World';$('hLvl').textContent=mode==='endless'?dist+' m':lvlN+'/'+LEVELS;
-  $('hCoin').textContent=fmt(coins);$('hBurn').textContent=burned;$('hLife').textContent=lives;$('best').textContent=fmt(best);$('bestD').textContent=bestD;
+  $('hL').textContent=mode==='endless'?'':'W';$('hLvl').textContent=mode==='endless'?dist+' m':lvlN+'/'+LEVELS;
+  $('hCoin').textContent=coins>=10?coins.toLocaleString('en-US')+'k':fmt(coins);$('ovBest').textContent=best?'Best: '+fmt(best)+' LUNC'+(bestD?' · endless '+bestD+' m':''):'';$('hBurn').textContent=burned;$('hLife').textContent=lives;$('best').textContent=fmt(best);$('bestD').textContent=bestD;
 }
 let ac=null;
 function initAudio(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}}
@@ -348,7 +362,7 @@ const staMax=()=>100+40*(GE.battery||0);
 const skCost=id=>Math.round(SKD[id].cost*Math.pow(.85,((SK.acts&&SK.acts[id])||1)-1));
 const actList=()=>Object.keys(SK.acts||{});
 function addSta(n){sta=Math.min(staMax(),sta+n);staHud()}
-function staHud(){$('stFill').style.width=Math.min(100,sta/staMax()*100)+'%';$('stVal').textContent=Math.floor(sta)}
+function staHud(){$('stFill').style.width=Math.min(100,sta/staMax()*100)+'%';$('hSt').title='Stamina '+Math.floor(sta)}
 // ---------- gear dropped by bosses
 const GEAR=[
   {id:'boots',name:'Moon Boots',r:0,desc:'Jump higher.'},
@@ -1147,7 +1161,7 @@ function draw(t){
   const sx=shake?(Math.random()-.5)*shake:0,sy=shake?(Math.random()-.5)*shake:0;
   ctx.setTransform(dpr,0,0,dpr,0,0);
   drawSky(Wd,t,cam);drawAmb(Wd,t,cam);
-  ctx.setTransform(dpr*scale,0,0,dpr*scale,(-cam*scale+sx)*dpr,sy*dpr);
+  ctx.setTransform(dpr*scale,0,0,dpr*scale,(-cam*scale+sx)*dpr,(offY+sy)*dpr);
   const x0=Math.max(0,Math.floor(cam/T)-1),x1=Math.min(G.w-1,Math.ceil((cam+vw)/T));
   for(let tx=x0;tx<=x1;tx++)if(wOf(tx).lava&&G.g[10][tx]===' '&&G.g[11][tx]===' ')drawLava(tx);
   for(const s of G.signs)if(s.x>x0-3&&s.x<x1+3)drawSign(s);
