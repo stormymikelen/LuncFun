@@ -111,6 +111,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .legal .lgtxt{max-width:680px;margin:8px auto 0;font-size:14px;line-height:1.5}
 .legal .lgtxt h3{font:400 18px/1.2 'Lilita One',system-ui,sans-serif;color:var(--gold);margin:16px 0 4px}
 .legal .lgtxt p{margin:0;background:var(--panel);border-radius:12px;padding:8px 12px}
+.gate{z-index:60;display:grid;place-items:center}.gate[hidden]{display:none}
+.gate .dbox{max-width:460px;margin:auto;background:var(--panel);border:2px solid var(--gold);border-radius:18px;padding:18px 16px}
+.gate h2{font:400 28px/1.1 'Lilita One',system-ui,sans-serif;color:var(--gold);margin:0 0 10px;text-align:center}
+.gtl{font-size:14px;line-height:1.5;margin:0 0 12px}
+.gtc{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.4;margin:10px 0;cursor:pointer}
+.gtc input{width:22px;height:22px;flex:none;margin:0;accent-color:#4fd66a}
+.lnk{background:none;border:0;padding:0;color:var(--gold);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
+.gate .btn[disabled]{opacity:.45;cursor:not-allowed}
+.gtmsg{min-height:1.2em;margin:8px 0 0;font-size:14px;text-align:center;color:#ffb3c9}
+.legal{z-index:65}
 .ovNote{display:block;margin-top:10px;font-size:12px;opacity:.8}
 .ovNote button{background:none;border:0;color:var(--gold);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer;padding:0}
 .autoBtn{z-index:3}.ov,.pick{z-index:2}
@@ -257,6 +267,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
     <div class="dhead"><h2 id="wrT">Wardrobe</h2><span>Game paused</span><button class="btn sm" id="wrClose" type="button">Done</button></div>
     <div class="wav"><img id="wrImg" alt="Your smiley with the outfit you picked"><p>Pick what your smiley wears from the items found in this run. <b>All item bonuses stay active</b>, whatever you wear.</p></div>
     <div id="wrList"></div>
+  </div>
+</div>
+<div class="dex gate" id="gate" role="dialog" aria-modal="true" aria-labelledby="gtT" hidden>
+  <div class="dbox">
+    <h2 id="gtT">Before you play</h2>
+    <p class="gtl">Lunc Fun Smiley Run is a free fan game. In-game "LUNC", items and skins are points with no value: they are not crypto and give no rewards. No account, no ads, no trackers.</p>
+    <label class="gtc"><input type="checkbox" id="gtAge"><span>I am 18 or older (or the age of majority where I live).</span></label>
+    <label class="gtc"><input type="checkbox" id="gtTerms"><span>I have read and accept the <button type="button" class="lnk" id="gtRead">Legal &amp; privacy terms</button>.</span></label>
+    <div class="ovBtns"><button class="btn" id="gtOk" type="button" disabled>Accept and play</button><button class="btn alt" id="gtNo" type="button">I'm under 18</button></div>
+    <p class="gtmsg" id="gtMsg" role="status" aria-live="polite"></p>
   </div>
 </div>
 <div class="dex legal" id="legal" role="dialog" aria-modal="true" aria-labelledby="lgT" hidden>
@@ -1065,7 +1085,7 @@ function buildWardrobe(){
   }
 }
 function openLegal(){$('lgData').textContent=DATA_NOTE;$('legal').hidden=false;$('lgClose').focus()}
-$('lgClose').addEventListener('click',()=>{$('legal').hidden=true;const f=$('ovBtns').firstChild;if(f&&f.focus)f.focus()});
+$('lgClose').addEventListener('click',()=>{$('legal').hidden=true;if(!$('gate').hidden){$('gtTerms').focus();return}const f=$('ovBtns').firstChild;if(f&&f.focus)f.focus()});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('legal').hidden)$('lgClose').click()});
 $('wrBtn').addEventListener('click',openWardrobe);
 $('wrClose').addEventListener('click',closeWardrobe);
@@ -1742,7 +1762,15 @@ G=buildLevel(1);setWorld(0);
 setMusic(musicOn);resetRun();
 const TITLE_TXT=$('ovP').textContent,TITLE_BTNS=()=>[['Play story',newGame],['Endless run',startEndless],['Dex',()=>{ov.hidden=false;openDex()}]];
 function showTitle(){show('To the moon, smiley!',TITLE_TXT,TITLE_BTNS(),false);const n=document.createElement('small');n.className='ovNote';n.append('18+ fan game. In-game LUNC are points with no value: no rewards, no crypto. ');const b=document.createElement('button');b.type='button';b.textContent='Legal & privacy';b.addEventListener('click',openLegal);n.append(b);$('ovP').append(n)}
+const TERMS_V='1';
+function termsOk(){try{return localStorage.getItem('luncfun-terms')===TERMS_V}catch(e){return false}}
+function gateSync(){$('gtOk').disabled=!($('gtAge').checked&&$('gtTerms').checked)}
+$('gtAge').addEventListener('change',gateSync);$('gtTerms').addEventListener('change',gateSync);
+$('gtRead').addEventListener('click',e=>{e.preventDefault();openLegal()});
+$('gtOk').addEventListener('click',()=>{if($('gtOk').disabled)return;try{localStorage.setItem('luncfun-terms',TERMS_V)}catch(e){}$('gate').hidden=true;const f=$('ovBtns').firstChild;if(f&&f.focus)f.focus()});
+$('gtNo').addEventListener('click',()=>{$('gtAge').checked=false;gateSync();$('gtMsg').textContent='Sorry, this game is for adults only.'});
 showTitle();
+if(!termsOk()){$('gate').hidden=false;$('gtAge').focus()}
 hud();
 requestAnimationFrame(loop);
 const qs=new URLSearchParams(location.search),D=qs.get('d'),SG=qs.get('s'),inTg=!!(D&&SG);
