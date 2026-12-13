@@ -56,7 +56,7 @@ Un bot Telegram ne peut avoir qu'un seul programme qui lit ses messages, en poll
 
 The game shows a "Legal & privacy" screen (link on the title screen):
 
-- free fan game for adults (18+), with no purchases, no ads and no payments;
+- free fan game for adults (18+, or the age of majority where they live), with no purchases, no ads and no payments;
 - in-game "LUNC", items, skins and Dex entries are fictional points with no value; they cannot be transferred or exchanged and are not crypto-assets;
 - no reward, airdrop or prize is promised; there is no stake, so it is not a gambling game;
 - no financial advice and no offer of crypto-assets; not affiliated with Terraform Labs, Telegram or any exchange;
