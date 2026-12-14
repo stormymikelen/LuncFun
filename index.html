@@ -783,7 +783,7 @@ function allyStep(){
 }
 function resetRun(){ally=null;inkT=0;WR={};BS={};SK={acts:{}};GE={};geOrder=[];GC={};GX={};bossKills=0;xp=0;xpLvl=1;pendingLv=0;greedAcc=0;xpAcc=0;starter=false;sta=100;drops=[];xpHud();skHud();staHud();gearHud()}
 function starterPick(){pendingLv=1;starter=true}
-const xpNeed=()=>14+xpLvl*10;
+const xpNeed=()=>40+xpLvl*55;
 function addXP(n){const xb=(GX.xp||0)+.15*(SK.brain||0);if(xb){xpAcc+=n*xb;n+=Math.floor(xpAcc);xpAcc-=Math.floor(xpAcc)}xp+=n;let up=false;while(xp>=xpNeed()){xp-=xpNeed();xpLvl++;pendingLv++;up=true}if(up&&P){banner=70;bannerTxt='LEVEL UP!';spark(P.x+13,P.y,'#4fd66a',20)}xpHud()}
 function xpHud(){$('hXp').textContent=xpLvl;$('xpFill').style.width=Math.min(100,xp/xpNeed()*100)+'%'}
 function skLvl(id){return SKD[id].tag==='Active'?((SK.acts&&SK.acts[id])||0):(SK[id]||0)}
