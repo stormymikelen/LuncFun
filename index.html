@@ -406,7 +406,6 @@ function segment(G,n,wi){
     G.pads.push({k:'bump',x:x+1,y:9});
     const lx=x+8,r0=2.4;G.pads.push({k:'loop',x:lx,y:9,r:r0});
     for(let i=0;i<8;i++){const a=i/8*Math.PI*2,tx=Math.round(lx+.5+Math.cos(a)*r0-.5),ty=Math.round(9.6-r0+Math.sin(a)*r0-.4);if(ty>=2&&ty<=8)put(G,ty,tx,'o')}
-    if(r()<.4)put(G,4,lx,'K');
     G.pads.push({k:'launch',x:x+14,y:9});
     for(let i=0;i<4;i++)put(G,4+Math.abs(i-1.5)>5?5:4,x+16+i,'o');
     G.x=x+24;for(let i=0;i<3;i++)gr(G,G.x+i);G.x+=3;return;
@@ -1017,8 +1016,8 @@ function powHud(){
 // ---------- physics shared by the game and the auto-play simulation
 function pStep(p,inp){
   if(p.loop){const L=p.loop={cx:p.loop.cx,cy:p.loop.cy,r:p.loop.r,a:p.loop.a-.17};p.x=L.cx+Math.cos(L.a)*L.r-p.w/2;p.y=L.cy+Math.sin(L.a)*L.r-p.h/2;p.vx=8;p.vy=0;p.on=false;
-    if(L.a<=-1.5*Math.PI){p.loop=null;p.x=L.cx-p.w/2+4;p.y=L.cy+L.r-p.h/2;p.vx=9;p.vy=0;p.roll=Math.max(p.roll||0,60)}return false}
-  if(p.giant>0)p.giant--;
+    if(L.a<=-1.5*Math.PI){p.loop=null;p.x=L.cx-p.w/2+4;p.y=L.cy+L.r-p.h/2;p.vx=9;p.vy=0;p.roll=Math.max(p.roll||0,60);p.loopOut=45}return false}
+  if(p.giant>0)p.giant--;if(p.loopOut>0)p.loopOut--;
   const tb=(p.turbo>0?1.45:1)*(1+.1*(SK.speed||0)+(GX.speed||0)),a=(p.on?PHY.acc:PHY.air)*tb,mv=PHY.maxV*tb,jv=PHY.jv*(1+.05*(SK.jump||0)+(GX.jump||0));
   if(inp.l&&!inp.r){p.vx-=a;p.face=-1}else if(inp.r&&!inp.l){p.vx+=a;p.face=1}else p.vx*=p.on?PHY.fric:.95;
   if(p.slow>0){p.slow--;p.vx*=.86}
@@ -1549,7 +1548,9 @@ function seekTargets(){
 }
 function aiInput(){
   if(P.loop)return{r:1};
+  if(P.loopOut>0){ai.plan=null;ai.bestX=P.x;ai.bestT=tick;ai.progT=tick;return{r:1}}
   if(P.pose&&P.poseT>0)return{};
+  if(P.on&&!(P.roll>0)&&G.pads){const Bp=G.pads.find(d=>d.k==='bump'&&d.x*T-P.x>-8&&d.x*T-P.x<3*T);if(Bp&&!bears.some(b=>!b.dead&&!b.fire&&b.x>P.x-T&&b.x<Bp.x*T+2*T))return{r:1}}
   if(P.roll>0&&G.pads){const L=G.pads.find(d=>d.k==='loop'&&d.x*T-P.x>-T&&d.x*T-P.x<6*T);if(L&&!bears.some(b=>!b.dead&&b.spiky&&b.x>P.x&&b.x<L.x*T))return{r:1}}
   const fightNow=boss&&boss.awake&&!boss.dead;
   if(drops.length&&!fightNow){const d=drops.reduce((a,b)=>Math.abs(b.x-P.x)<Math.abs(a.x-P.x)?b:a);ai.bestT=tick;ai.progT=tick;ai.plan=null;ai.seek=null;
@@ -1665,7 +1666,7 @@ function step(){
     if(state==='play'){
       if(mode==='endless')endlessTick();
       if(tick%15===0){powHud();skHud()}
-      if(gearQueue.length&&!P.dead)openGearWin();
+      if(gearQueue.length&&!P.dead&&!P.loop&&!(P.loopOut>0)&&(P.on||PHY.swim||P.jet>0))openGearWin();
       else if(pendingLv>0&&!P.dead&&(P.on||PHY.swim)&&!P.loop&&!(P.jet>0))openPick();
       if(state==='play'&&mode==='story'&&(!boss||boss.dead)&&!drops.length&&!gearQueue.length&&P.x+P.w>rocket.x+4)finishLevel();
     }
