@@ -112,6 +112,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .wr .dcard.on{outline:3px solid #4fd66a;outline-offset:1px;background:#4fd66a22}
 .wr .none{display:grid;place-items:center;width:64px;height:64px;font-size:30px;color:#ffffff66}
 #ovP{white-space:pre-line}
+#cv,.pad{touch-action:none;-webkit-user-select:none;user-select:none}
 .legal .lgtxt{max-width:680px;margin:8px auto 0;font-size:14px;line-height:1.5}
 .legal .lgtxt h3{font:400 18px/1.2 'Lilita One',system-ui,sans-serif;color:var(--gold);margin:16px 0 4px}
 .legal .lgtxt p{margin:0;background:var(--panel);border-radius:12px;padding:8px 12px}
@@ -222,7 +223,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   </div>
   <div><div class="skBtns" id="skBtns"></div><button class="jump" data-k="j" aria-label="Jump">Jump</button></div>
 </div>
-<p class="help">Keyboard: arrows or A/D to move, Space or W to jump. Hold jump to jump higher, tap it again to swim in the ocean, hold it to fly with the rocket power-up. Each world has 2 levels; stomp the boss of the second one to unlock its rocket. Hits cost health (red bar at the top); you lose a life only when it is empty or when you fall in a pit. Coins heal a little, beating a boss heals half. Blue bumpers turn you into a rolling ball that burns enemies and runs loops; red springs send you to the high road, where secret chests hide. Bosses drop 1 chest: grab it before the rocket. Spiky bears can't be stomped: jump over them or zap them with Laser Eyes. Auto button or P: the smiley plays by itself and moves on to the next world on its own (no leaderboard). Music button or M: music on or off. Hanger button or I: wardrobe, change what your smiley wears with the items found in this run (the game pauses). Pick a starting skill, then earn XP from coins, enemies and bosses: each level lets you pick 1 of 3 skills (key 1, 2 or 3). Active skills cost stamina (blue bar), which refills with every coin: use them with their buttons or keys 1 to 4 (E or Shift for the first). Every boss drops a random piece of gear, outfit or skin that your smiley wears. In endless mode, random bosses attack and drop lots of loot, including legendary items you can only get there. Every item you find is kept in your Dex. At the end of a run you get a poster of your smiley, and a square Telegram avatar, to download.</p>
+<p class="help">On a phone, touch anywhere: the left or right half of the screen moves, the top of the game jumps (tap again in the air for a double jump if you have one). Keyboard: arrows or A/D to move, Space or W to jump. Hold jump to jump higher, tap it again to swim in the ocean, hold it to fly with the rocket power-up. Each world has 2 levels; stomp the boss of the second one to unlock its rocket. Hits cost health (red bar at the top); you lose a life only when it is empty or when you fall in a pit. Coins heal a little, beating a boss heals half. Blue bumpers turn you into a rolling ball that burns enemies and runs loops; red springs send you to the high road, where secret chests hide. Bosses drop 1 chest: grab it before the rocket. Spiky bears can't be stomped: jump over them or zap them with Laser Eyes. Auto button or P: the smiley plays by itself and moves on to the next world on its own (no leaderboard). Music button or M: music on or off. Hanger button or I: wardrobe, change what your smiley wears with the items found in this run (the game pauses). Pick a starting skill, then earn XP from coins, enemies and bosses: each level lets you pick 1 of 3 skills (key 1, 2 or 3). Active skills cost stamina (blue bar), which refills with every coin: use them with their buttons or keys 1 to 4 (E or Shift for the first). Every boss drops a random piece of gear, outfit or skin that your smiley wears. In endless mode, random bosses attack and drop lots of loot, including legendary items you can only get there. Every item you find is kept in your Dex. At the end of a run you get a poster of your smiley, and a square Telegram avatar, to download.</p>
 
 <style>
 .lb{margin-top:22px;background:var(--panel);border-radius:18px;padding:16px clamp(14px,3vw,24px);border:2px solid #ffd23f44}
@@ -1456,7 +1457,7 @@ function show(t,p,btns,sub,autoGo){
 
 // ---------- input
 const keys={l:0,r:0,j:0};
-const press=k=>{if(k==='s'){if(P)P.skq=actList()[0]||false;return}if(k==='j'&&!keys.j&&P)P.buf=7;keys[k]=1};
+const press=k=>{if(k==='s'){if(P)P.skq=actList()[0]||false;return}if(k==='j'&&!keys.j&&P){P.buf=7;P.jpq=1}keys[k]=1};
 const km={ArrowLeft:'l',KeyA:'l',KeyQ:'l',ArrowRight:'r',KeyD:'r',ArrowUp:'j',Space:'j',KeyW:'j',KeyZ:'j',KeyE:'s',ShiftLeft:'s',ShiftRight:'s',KeyX:'s'};
 addEventListener('keydown',e=>{const k=km[e.code];if(k&&ov.hidden){e.preventDefault();if(!e.repeat)press(k)}});
 addEventListener('keyup',e=>{const k=km[e.code];if(k&&k!=='s')keys[k]=0});
@@ -1471,6 +1472,15 @@ for(const b of document.querySelectorAll('.pad button')){
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,up));
   b.addEventListener('contextmenu',e=>e.preventDefault());
 }
+
+// touch anywhere: top of the game screen = jump (tap again in the air for a double jump), left half = left, right half = right
+const tz=new Map();
+function tzZone(e){const r=$('cv').getBoundingClientRect();if(e.clientY>=r.top&&e.clientY<r.top+r.height*.45)return 'j';return e.clientX<innerWidth/2?'l':'r'}
+function tzRelease(k){if(![...tz.values()].includes(k))keys[k]=0}
+function tzDown(e){if(e.pointerType==='mouse'||!ov.hidden||state!=='play')return;if(e.target.closest('button'))return;e.preventDefault();const z=tzZone(e);tz.set(e.pointerId,z);press(z);try{e.currentTarget.setPointerCapture(e.pointerId)}catch(_){}}
+function tzMove(e){if(!tz.has(e.pointerId))return;const o=tz.get(e.pointerId);if(o==='j')return;const z=tzZone(e);if(z==='j'||z===o)return;tz.set(e.pointerId,z);tzRelease(o);press(z)}
+function tzUp(e){if(!tz.has(e.pointerId))return;const o=tz.get(e.pointerId);tz.delete(e.pointerId);tzRelease(o)}
+for(const el of[$('cv'),document.querySelector('.pad')]){if(!el)continue;el.addEventListener('pointerdown',tzDown);el.addEventListener('pointermove',tzMove);for(const ev of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(ev,tzUp)}
 
 // ---------- auto mode: tries moves in a quick simulation and keeps the safest one that goes furthest
 let auto=false,autoUsed=false;
@@ -1619,7 +1629,7 @@ function step(){
       if(pickT>=150)choose(pickI)}
     return}
   if(state==='play'){
-    const inp=auto?Object.assign({},aiInput(),{sk:aiSkill()}):{l:keys.l,r:keys.r,j:keys.j,sk:P.skq};P.skq=false;
+    const inp=auto?Object.assign({},aiInput(),{sk:aiSkill()}):{l:keys.l,r:keys.r,j:keys.j,sk:P.skq,jp:P.jpq};P.skq=false;P.jpq=0;
     if(SK.heart&&tick%120===0)heal(SK.heart);if(P.on)P.combo=0;
     if(P.pose&&(--P.poseT<=0||Math.abs(P.vx)>1.2||!P.on))P.pose=null;
     if(poseCd>0)poseCd--;
