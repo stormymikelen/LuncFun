@@ -1568,7 +1568,7 @@ function step(){
       if(mode==='endless')endlessTick();
       if(tick%15===0){powHud();skHud()}
       if(gearQueue.length&&!P.dead)openGearWin();
-      else if(pendingLv>0&&!P.dead)openPick();
+      else if(pendingLv>0&&!P.dead&&(P.on||PHY.swim)&&!P.loop&&!(P.jet>0))openPick();
       if(state==='play'&&mode==='story'&&(!boss||boss.dead)&&!drops.length&&!gearQueue.length&&P.x+P.w>rocket.x+4)finishLevel();
     }
   }else if(state!=='menu'){
