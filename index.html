@@ -837,14 +837,16 @@ function choose(i){
 const AIPREF=['armor','jump','slayer','wings','heart','leech','fire','rotti','chain','wave','phoenix','brain','heal','luck','greed','midas','combo','magnet','vamp','thorns','meteor','bubble','freeze','glide','speed','dash','blink'];
 function aiSkill(){
   const bf=boss&&boss.awake&&!boss.dead;
+  if(SK.acts.rotti&&!ally&&!(P.cd_rotti>0)&&sta>=skCost('rotti')&&(bf||bears.some(b=>!b.dead&&!b.fire&&Math.abs(b.x-P.x)<8*T)))return 'rotti';
+  const saveR=SK.acts.rotti&&!ally;
   for(const A of actList()){
     if(P['cd_'+A]>0||sta<skCost(A))continue;
+    if(saveR&&A!=='rotti'&&!(A==='heal'&&P.hp<hpMax()*.35)&&sta-skCost(A)<skCost('rotti'))continue;
     const near=bears.some(b=>!b.dead&&!b.fire&&Math.abs(b.x-P.x)<(A==='fire'?7*T:3.5*T)&&Math.abs(b.y-P.y)<3*T&&(A!=='fire'||Math.sign(b.x-P.x)===P.face));
     if(A==='wave'&&near)return A;
     if(A==='fire'&&(near||(bf&&Math.sign(boss.x-P.x)===P.face)))return A;
     if(A==='bubble'&&(bf||near)&&!(P.shield>0))return A;
     if(A==='heal'&&P.hp<hpMax()*.5)return A;
-    if(A==='rotti'&&!ally&&(near||bf))return A;
     if((A==='chain'||A==='meteor')&&(near||(bf&&Math.abs(boss.x-P.x)<7*T)))return A;
     if(A==='freeze'&&(bf||bears.filter(b=>!b.dead&&!b.fire&&Math.abs(b.x-P.x)<5*T).length>=2))return A;
   }
