@@ -1,0 +1,36 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.luncfun.smileyrun'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.luncfun.smileyrun'
+        minSdk 21
+        targetSdk 34
+        versionCode Integer.parseInt(System.getenv('VERSION_CODE') ?: '1')
+        versionName System.getenv('VERSION_NAME') ?: '1.0'
+    }
+
+    signingConfigs {
+        // Same key for every build, so a new APK installs over the previous one.
+        game {
+            storeFile file('lunc-fun.keystore')
+            storePassword 'luncfun-game'
+            keyAlias 'luncfun'
+            keyPassword 'luncfun-game'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.game
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
