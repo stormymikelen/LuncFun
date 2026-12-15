@@ -15,7 +15,15 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      # This repository uses SHA-256 commit ids, which actions/checkout does not support: download the code as an archive instead.
+      - name: Get the code
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -sSfL -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/${{ github.repository }}/tarball/${{ github.sha }}" -o src.tar.gz
+          tar xzf src.tar.gz --strip-components=1
+          rm src.tar.gz
+          ls android
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
