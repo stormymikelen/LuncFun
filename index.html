@@ -504,16 +504,19 @@ function buildLevel(st){
   const wi=Math.floor((st-1)/2),bossSt=st%2===0,d=(1+(st-1)*.47)*DF().d*(1+.25*NGP),G=makeGen(4242+st*977),w=64+Math.round(d*14);
   G.curW=wi;
   for(;G.x<8;G.x++)gr(G,G.x);
-  while(G.x<w-30)segment(G,d,wi);
+  let mbDone=bossSt;
+  while(G.x<w-30){segment(G,d,wi);if(!mbDone&&G.x>w*.45){mbDone=true;for(let i=0;i<16;i++)gr(G,G.x+i);G.mbA=G.x;G.ents.push({x:G.x+10,mb:1,n:d,wi});G.x+=16}}
   const end=G.x;
-  for(const fr of[.18,.5,.78])for(let cx=Math.floor(end*fr);cx<end-4;cx++)if(clearCol(G,cx)){G.g[7][cx]='!';break}
+  for(const fr of[.18,.5,.78])for(let cx=Math.floor(end*fr);cx<end-4;cx++)if(clearCol(G,cx)&&!(G.mbA&&cx>=G.mbA-1&&cx<G.mbA+17)){G.g[7][cx]='!';break}
   if(bossSt){G.arena=G.x;for(let i=0;i<28;i++)gr(G,G.x+i);G.x+=28;G.rx=G.arena+23;G.bx0=(G.arena+3)*T;G.bx1=(G.arena+20)*T}
   else{G.arena=null;for(let i=0;i<12;i++)gr(G,G.x+i);G.x+=12;G.rx=G.x-6}
   return G;
 }
 function genEndless(px){
   while(G.x<px/T+40){
-    if(G.x>=G.nextBoss){const a0=G.x;for(let i=0;i<24;i++)gr(G,a0+i);G.arenas.push({x0:a0,n:1+a0/140,done:false});G.x=a0+24;G.nextBoss=G.x+Math.max(80,140-Math.floor(G.x/40))+Math.floor(G.r()*70);continue}
+    if(G.nextMini==null)G.nextMini=Math.max(40,G.nextBoss-70);
+    if(G.x>=G.nextBoss){const a0=G.x;for(let i=0;i<24;i++)gr(G,a0+i);G.arenas.push({x0:a0,n:1+a0/140,done:false});G.x=a0+24;G.nextBoss=G.x+Math.max(80,140-Math.floor(G.x/40))+Math.floor(G.r()*70);G.nextMini=G.x+Math.floor((G.nextBoss-G.x)/2);continue}
+    if(G.x>=G.nextMini){const a0=G.x;for(let i=0;i<16;i++)gr(G,a0+i);G.ents.push({x:a0+10,mb:1,n:1+a0/140,wi:Math.floor(a0/90)%LEVELS});G.x=a0+16;G.nextMini=1e9;continue}
     const wi=Math.floor(G.x/90)%LEVELS,n=1+G.x/140;
     if(wi!==G.lastW){G.signs.push({x:G.x,wi});G.lastW=wi}
     segment(G,n,wi);
@@ -915,7 +918,7 @@ const ACH=[
   {id:'pose5',n:'Poser',d:'Collect 5 poses.'},{id:'poseall',n:'Supermodel',d:'Collect every pose.'},{id:'dex25',n:'Collector',d:'Find 25 items or skins.'},
   {id:'dex60',n:'Hoarder',d:'Find 60 items or skins.'},{id:'rush',n:'Boss Rush',d:'Beat all 10 bosses in Boss Rush.'},{id:'rush8',n:'Speedrunner',d:'Finish Boss Rush in under 8 minutes.'},
   {id:'shop',n:'Big Spender',d:'Buy something in the shop.'},{id:'char',n:'New Face',d:'Play with another character.'},{id:'loop',n:'Sonic Smile',d:'Roll through a loop.'},
-  {id:'bonus',n:'Bonus Hunter',d:'Clear a bonus stage before the timer runs out.'},{id:'rottimax',n:'Good Boy',d:'Raise Rotti to level 10.'},{id:'secret',n:'Void Walker',d:'Beat the Shadow Smiley in the secret world.'},{id:'season',n:'Party Animal',d:'Collect a limited event pose or Rotti outfit.'}];
+  {id:'mini',n:'Giant Slayer',d:'Beat a mini-boss in the middle of a level.'},{id:'bonus',n:'Bonus Hunter',d:'Clear a bonus stage before the timer runs out.'},{id:'rottimax',n:'Good Boy',d:'Raise Rotti to level 10.'},{id:'secret',n:'Void Walker',d:'Beat the Shadow Smiley in the secret world.'},{id:'season',n:'Party Animal',d:'Collect a limited event pose or Rotti outfit.'}];
 function secretCheck(){if(META.secretU)return;if(META.ach.hard||ACH.filter(a=>a.id!=='secret'&&a.id!=='season').every(a=>META.ach[a.id])){META.secretU=1;saveMeta();setTimeout(()=>{banner=200;bannerTxt='SECRET WORLD UNLOCKED: The Void Vault!'},2600)}}
 secretCheck();
 function trophy(id){if(META.ach[id])return;const a=ACH.find(x=>x.id===id);if(!a)return;META.ach[id]=Date.now();saveMeta();secretCheck();setTimeout(()=>{banner=170;bannerTxt='TROPHY UNLOCKED: '+a.n+'!';[523,784,1047,1568].forEach((f,i)=>setTimeout(()=>beep(f,.14,'square',.05),i*80))},400)}
@@ -939,7 +942,7 @@ function allyStep(){
   a.vy=Math.min(12,a.vy+.55);moveX(a);moveY(a);
   if(a.y>ROWS*T||Math.abs(a.x-P.x)>11*T){a.x=P.x-P.face*30;a.y=P.y-20;a.vy=0;spark(a.x+15,a.y+11,'#ffd23f',12)}
   if(a.bite>0)a.bite--;const rl=a.rl||1,gold=rl>=10;
-  for(const b of bears){if(b.dead||b.fire||!hit(a,b))continue;b.dead=1;allyEv.push(['zap',b]);a.bite=12;say(a.x+15,a.y-10,'WOOF!','#ffd23f');beep(240,.07,'square',.05);rottiXP(1);if(gold)heal(3)}
+  for(const b of bears){if(b.dead||b.fire||b.inv>0||!hit(a,b))continue;b.dead=1;allyEv.push(['zap',b]);a.bite=12;say(a.x+15,a.y-10,'WOOF!','#ffd23f');beep(240,.07,'square',.05);rottiXP(1);if(gold)heal(3)}
   if(B&&hit(a,B)&&B.inv===0&&a.bite<=0){const dm=rl>=7?2:1;B.hp-=dm;B.inv=70;a.bite=40;a.vy=-8;allyEv.push(['bossHit',B]);rottiXP(3);if(gold)heal(6);if(B.hp<=0){B.dead=1;allyEv.push(['bossDead',B]);rottiXP(5)}say(a.x+15,a.y-10,dm>1?'BIG CHOMP!':'CHOMP!','#ffd23f')}
   if(rl>=3){a.bark=(a.bark||60)-1;if(a.bark<=0&&bears.some(b=>!b.dead&&!b.fire&&Math.hypot(b.x+14-a.x-15,b.y-a.y)<3.5*T)){a.bark=rl>=8?180:240;let n=0;
     for(const b of bears)if(!b.dead&&!b.fire&&Math.hypot(b.x+14-a.x-15,b.y-a.y)<3*T){b.dead=1;allyEv.push(['zap',b]);n++}
@@ -947,6 +950,7 @@ function allyStep(){
     say(a.x+15,a.y-14,'BARK!','#ffd23f');beep(150,.15,'sawtooth',.05);if(n)rottiXP(n)}}
   if(rl>=5){const l=Math.floor(a.x/T),r=Math.floor((a.x+a.w)/T),t0=Math.floor(a.y/T),t1=Math.floor((a.y+a.h)/T);
     for(let ty=Math.max(0,t0);ty<=Math.min(ROWS-1,t1);ty++)for(let tx=l;tx<=r;tx++)if(G.g[ty]&&G.g[ty][tx]==='o'){G.g[ty][tx]=' ';RS.coin++;coins+=coinGain();spark(tx*T+16,ty*T+16,'#ffd23f',5);if(tick%4===0)beep(990,.04);hud()}}
+  mbFix(bears,allyEv,0);
 }
 function resetRun(){ally=null;inkT=0;RUNPOSES=META.owned.pose.filter(x=>PD[x]);RS={burn:0,coin:0,loop:0,secret:0,combo:0,pow:0,skill:0,boss:0,clean:0,bossHit:false,banked:false};rollChal();rushT=0;lastPose=null;poseCd=0;idleT=0;WR={};BS={};SK={acts:{}};GE={};geOrder=[];GC={};GX={};bossKills=0;xp=0;xpLvl=1;pendingLv=0;greedAcc=0;xpAcc=0;starter=false;sta=100;drops=[];xpHud();skHud();staHud();gearHud()}
 function starterPick(){pendingLv=1;starter=true}
@@ -1021,7 +1025,11 @@ function aiSkill(){
 }
 
 function newPlayer(){return{x:2*T,y:9*T,w:26,h:26,vx:0,vy:0,on:false,face:1,coy:0,buf:0,dead:false,hidden:false,jet:0,shield:0,mag:0,wing:0,laser:0,turbo:0,x2:0,dj:false,ride:null,inv:0,cd:0,dash:0,hp:hpMax(),phx:SK.phoenix?1:0,frz:0,combo:0,skq:false}}
+const MBN=['Big Bad Bear','Dune Brute','Reef Bruiser','Magma Bear','Yeti Bear','Neon Bouncer','Castle Guard','Bog Brute','Crystal Golem','Moon Bear','Void Brute'];
+function mbFix(L,ev,pre){for(const b of L){if(!b.mb)continue;if(pre&&b.inv>0&&!b.dead)b.inv--;
+  if(b.dead===1&&!b.gone){if(b.inv>0||b.hp>1){if(!(b.inv>0)){b.hp--;b.inv=50;ev.push(['mbHit',b])}b.dead=0;for(let i=ev.length-1;i>=0;i--)if(ev[i][1]===b&&(ev[i][0]==='zap'||ev[i][0]==='burn'||ev[i][0]==='stomp'))ev.splice(i,1)}else{b.gone=1;b.hp=0;ev.push(['mbDead',b])}}}}
 function mkEnemy(e){
+  if(e.mb){const hp=Math.min(9,3+Math.floor(e.n/3)+NGP);return{x:e.x*T,y:9*T-26,w:56,h:52,vx:0,vy:0,dir:-1,sp:1.1,dead:0,on:false,mb:1,hp,max:hp,inv:0,nm:MBN[e.wi||0]||'Big Bad Bear',x0:e.x*T,y0:9*T-26,ph:e.x}}
   if(e.fire)return{fire:1,x:e.x*T+7,y:12*T,w:18,h:18,by:11*T+20,ph:e.ph,dead:0,dir:1};
   return{x:e.x*T+2,y:(e.y||9)*T,w:28,h:26,vx:0,vy:0,dir:-1,sp:e.roll?Math.min(3.2,2+.15*e.n):e.shoot?0:Math.min(2.2,e.spiky?.5+.15*e.n:.7+.25*e.n),dead:0,on:false,fly:!!e.fly,hop:!!e.hop,spiky:!!e.spiky,bat:!!e.bat,jelly:!!e.jelly,roll:!!e.roll,shoot:!!e.shoot,x0:e.x*T,y0:(e.y||9)*T,ph:e.x};
 }
@@ -1173,6 +1181,7 @@ function bMove(b,t,px){
   if(b.jelly){b.y=b.y0+Math.sin(t*.035+b.ph)*1.6*T;b.dir=px!=null&&px<b.x?-1:1;return}
   if(b.shoot){if(px!=null)b.dir=px<b.x?-1:1;b.vy=Math.min(12,b.vy+.55);moveY(b);if(b.y>ROWS*T)b.dead=99;return}
   if(b.fly){b.x+=b.dir*b.sp*.8;if(b.x<b.x0-2*T||b.x>b.x0+3*T)b.dir*=-1;b.y=b.y0+Math.sin(t*.05+b.ph)*36;return}
+  if(b.mb&&px!=null){const near=Math.abs(px-b.x-b.w/2)<7*T;b.sp=near?2.3:1.1;if(near&&b.on)b.dir=px<b.x+b.w/2?-1:1;if(near&&b.on&&(t+Math.floor(b.ph*7))%95===0)b.vy=-9}
   b.vx=b.dir*b.sp;if(moveX(b))b.dir*=-1;
   b.vy=Math.min(12,b.vy+.55);moveY(b);
   if(b.on){const ax=b.dir>0?Math.floor((b.x+b.w+1)/T):Math.floor((b.x-1)/T),ty=Math.floor((b.y+b.h+1)/T);if(!solid(tile(ax,ty)))b.dir*=-1}
@@ -1272,6 +1281,7 @@ function frame(S,inp,t,ev){
     if(solid(tile(Math.floor((sh.x+sh.w/2)/T),Math.floor((sh.y+sh.h/2)/T))))sh.life=0;
   }
   const frz=p.frz>0;if(frz)p.frz--;
+  mbFix(S.bears,ev,1);
   for(const b of S.bears){
     if(b.dead){b.dead++;continue}
     if(frz){if(hit(p,b)&&!b.fire){b.dead=1;ev.push(['burn',b])}continue}
@@ -1285,6 +1295,7 @@ function frame(S,inp,t,ev){
     else if(p.shield>0||p.dash>0||p.roll>0||p.giant>0){b.dead=1;ev.push(['burn',b])}
     else if(!(p.inv>0)){ev.push(['die','enemy',b]);if(SK.thorns){b.dead=1;ev.push(['burn',b])}}
   }
+  mbFix(S.bears,ev,0);
   if(B&&!B.dead){
     if(!B.awake&&p.x>B.x0-5*T){B.awake=true;ev.push(['wake'])}
     if(B.awake){
@@ -1679,12 +1690,13 @@ function cloneS(){
   const B=boss&&!boss.dead&&Math.abs(boss.x-P.x)<lim+T*8?Object.assign({},boss):null;
   return{p,bears:bs,movers:ms,boss:B,proj:proj.map(q=>Object.assign({},q)),shots:shots.map(q=>Object.assign({},q))};
 }
+function mbNear(){const b=bears.find(b=>b.mb&&!b.dead&&!b.gone&&Math.abs(b.x+b.w/2-P.x-13)<7*T);if(!b)return null;if(b.engT==null)b.engT=tick;return tick-b.engT<2400?b:null}
 function simPlan(fn,H){
   const Sx=cloneS(),p=Sx.p,x0=p.x,got=new Set(),items=new Set(),ev=[];let boxes=0,bh=0,hurt=0;
   const ouch=e=>{if(e[1]==='pit'||p.hp-dmgOf(e[1])<hpMax()*(aiBold?.08:.35))return true;p.hp-=dmgOf(e[1]);p.inv=90;hurt+=aiBold?200:1800;return false};
   for(let f=0;f<H;f++){
     const pvy=p.vy;ev.length=0;frame(Sx,fn(f,p),tick+f+1,ev);
-    for(const e of ev){if(e[0]==='die'){if(ouch(e))return -10000+f*10;continue}if(e[0]==='bossHit')bh++;else if(e[0]==='bossDead')bh+=3}
+    for(const e of ev){if(e[0]==='die'){if(ouch(e))return -10000+f*10;continue}if(e[0]==='bossHit'||e[0]==='mbHit')bh++;else if(e[0]==='bossDead'||e[0]==='mbDead')bh+=3}
     if(pvy<0&&p.vy===0&&tile(Math.floor((p.x+p.w/2)/T),Math.floor((p.y-2)/T))==='!')boxes++;
     if(mode==='story'&&rocket&&(!Sx.boss||Sx.boss.dead)&&(!boss||boss.dead||Sx.boss&&Sx.boss.dead)&&p.x+p.w>rocket.x+4)return 5000-f;
     const l=Math.floor(p.x/T),r=Math.floor((p.x+p.w)/T),tp=Math.floor(p.y/T),bt=Math.floor((p.y+p.h)/T);
@@ -1692,7 +1704,8 @@ function simPlan(fn,H){
   }
   simInfo.items=items.size;simInfo.boxes=boxes;
   const fightB=boss&&boss.awake&&!boss.dead&&Sx.boss;
-  const gain=fightB?bh*500-Math.abs(p.x+13-(Sx.boss.x+30))*.4+(Sx.boss.dead?3000:0):p.x-x0+got.size*45+boxes*160+items.size*260+bh*400;
+  const mbS=!fightB&&mbNear()?Sx.bears.find(b=>b.mb):null;
+  const gain=fightB?bh*500-Math.abs(p.x+13-(Sx.boss.x+30))*.4+(Sx.boss.dead?3000:0):mbS?bh*500-(mbS.gone?-3000:Math.abs(p.x+13-(mbS.x+mbS.w/2))*.4):p.x-x0+got.size*45+boxes*160+items.size*260+bh*400;
   for(let k=0;k<60&&!p.on;k++){ev.length=0;frame(Sx,{},tick+H+k+1,ev);for(const e of ev)if(e[0]==='die'&&ouch(e))return -5000+gain-hurt}
   return gain-hurt;
 }
@@ -1741,13 +1754,13 @@ function aiInput(){
   if(P.pose&&P.poseT>0)return{};
   if(P.on&&G.pads){const Bp=G.pads.find(d=>(d.k==='bump'||d.k==='launch')&&d.x*T-P.x>-8&&d.x*T-P.x<3*T);if(Bp&&!bears.some(b=>!b.dead&&!b.fire&&b.x>P.x-T&&b.x<Bp.x*T+2*T))return{r:1}}
   if(P.roll>0&&G.pads){const L=G.pads.find(d=>d.k==='loop'&&d.x*T-P.x>-T&&d.x*T-P.x<6*T);if(L&&!bears.some(b=>!b.dead&&b.spiky&&b.x>P.x&&b.x<L.x*T))return{r:1}}
-  const fightNow=boss&&boss.awake&&!boss.dead;
+  const fightNow=boss&&boss.awake&&!boss.dead||!!mbNear();
   if(drops.length&&!fightNow){const d=drops.reduce((a,b)=>Math.abs(b.x-P.x)<Math.abs(a.x-P.x)?b:a);ai.bestT=tick;ai.progT=tick;ai.plan=null;ai.seek=null;
     const dx=d.x+12-(P.x+13);if(!d.land&&Math.abs(dx)<40)return{};
     const blocked=solid(tile(Math.floor((P.x+13+Math.sign(dx)*20)/T),Math.floor((P.y+13)/T)));
     return Math.abs(dx)<6?{}:{l:dx<0?1:0,r:dx>0?1:0,j:blocked?1:0,jp:blocked&&P.on?1:0}}
   if(P.x>ai.bestX+8){ai.bestX=P.x;ai.bestT=tick;ai.progT=tick}
-  const fight=boss&&boss.awake&&!boss.dead;
+  const fight=boss&&boss.awake&&!boss.dead||!!mbNear();
   if(fight){ai.bestT=tick;ai.progT=tick}
   if(ai.progT==null)ai.progT=tick;
   if(P.on&&tick-ai.progT>900&&!ai.seek){ai.progT=tick-600;ai.plan=PLANS[PLANS.length-1];ai.f=0;ai.commit=60;ai.hor=80}
@@ -1821,6 +1834,9 @@ function step(){
     for(const e of ev){
       const k=e[0];
       if(k==='jump'){beep(520,.09);beep(780,.07)}
+      else if(k==='mbHit'){const b=e[1];spark(b.x+b.w/2,b.y+10,'#ff3355',16);beep(170,.12,'square',.06);shake=6;addXP(4);say(b.x+b.w/2,b.y-20,b.hp+' HP LEFT','#ff5d8f')}
+      else if(k==='mbDead'){const b=e[1];shake=12;coins+=15;addXP(40);hud();say(b.x+b.w/2,b.y-24,'MINI-BOSS DOWN!','#ffd23f');for(let i=0;i<30;i++)parts.push({x:b.x+b.w/2,y:b.y+20,vx:(Math.random()-.5)*9,vy:-Math.random()*8,life:40,c:['#ffd23f','#ff3355','#fff'][i%3]});
+        drops.push({x:b.x+b.w/2-12,y:b.y,vx:b.x>P.x?-1.2:1.2,vy:-7,t:0,g:mode==='endless'?rollGear(true,dangerOf(dist)):rollGear()});[392,523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.12,'square',.05),i*90));if(!autoUsed)trophy('mini')}
       else if(k==='stomp'||k==='burn'||k==='zap'){const b=e[1];burned++;RS.burn++;if(RS.burn>=100)trophy('burn100');addXP(b.minion?3:8);
         if(SK.midas){coins+=SK.midas;say(b.x+14,b.y-18,'+'+SK.midas+' LUNC','#ffd23f')}
         if(SK.leech)heal(4*SK.leech);
@@ -1856,6 +1872,7 @@ function step(){
     if(died)die();
     if(state==='play'){
       if(BONUS){bonusT--;if(tick%10===0)hud();if(bonusT<=0)endBonus(false)}
+      if(tick%10===0)for(const b of bears)if(b.mb&&!b.seen&&!b.dead&&Math.abs(b.x-P.x)<10*T){b.seen=1;banner=150;bannerTxt=`MINI-BOSS: ${b.nm}! Hit it ${b.hp} times.`;beep(110,.3,'sawtooth',.06)}
       if(mode==='endless')endlessTick();
       if(tick%15===0){powHud();skHud()}
       if(gearQueue.length&&!P.dead&&!P.loop&&!(P.loopOut>0)&&(P.on||PHY.swim||P.jet>0))openGearWin();
@@ -2150,6 +2167,9 @@ function drawBat(b){
 }
 function drawBear(b){
   if(b.dead>40)return;
+  if(b.mb){const c=Object.assign({},b,{w:28,h:26,x:0,y:0,mb:0});ctx.save();ctx.translate(b.x+b.w/2,b.y+b.h);if(b.inv>0&&tick%6<3)ctx.globalAlpha=.45;
+    if(!b.dead){ctx.fillStyle='#ff335533';ctx.beginPath();ctx.ellipse(0,-24,36,30,0,0,7);ctx.fill()}ctx.scale(2,2);ctx.translate(-14,-26);drawBear(c);ctx.restore();
+    if(!b.dead){const hy=b.y-(SEASON()?46:14);ctx.fillStyle='#000a';rr(b.x+2,hy,b.w-4,7,3.5);ctx.fill();ctx.fillStyle='#ff3355';rr(b.x+3,hy+1,(b.w-6)*Math.max(0,b.hp)/b.max,5,2.5);ctx.fill()}return}
   if(b.fire)return drawFire(b);
   if(b.fly)return drawFud(b);
   if(b.hop)return drawHop(b);
@@ -2417,7 +2437,7 @@ function draw(t){
   if(G.pads)for(const d of G.pads)if(d.x*T>cam-5*T&&d.x*T<cam+vw+5*T)drawPad(d);
   for(const m of movers)if(m.x+m.w>cam-T&&m.x<cam+vw+T)drawMover(m);
   if(rocket)drawRocket();
-  for(const b of bears)if(b.x>cam-2*T&&b.x<cam+vw+2*T){drawBear(b);if(SEASON()&&!b.dead&&!b.fire)seasonHat(b.x+b.w/2+(b.bat?0:b.dir*3),b.y+(b.fly||b.bat||b.jelly?2:0),.8)}
+  for(const b of bears)if(b.x>cam-2*T&&b.x<cam+vw+2*T){drawBear(b);if(SEASON()&&!b.dead&&!b.fire)seasonHat(b.x+b.w/2+(b.bat?0:b.dir*(b.mb?6:3)),b.y+(b.fly||b.bat||b.jelly?2:0),b.mb?1.6:.8)}
   if(SEASON()&&boss&&!boss.dead&&!boss.hide)seasonHat(boss.x+boss.w/2,boss.y-(boss.bk==='mecha'?14:4),1.8);
   if(boss&&(boss.awake||boss.x<cam+vw+T))drawBoss(boss);
   for(const q of proj)drawProj(q);
