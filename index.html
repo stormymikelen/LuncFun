@@ -1104,7 +1104,7 @@ const newCode=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i
 const roomLink=N=>location.origin+location.pathname+'?room='+N.code+'-'+Math.floor(N.exp/1000).toString(36);
 function netLoad(cb){if(window.Peer)return cb();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';sc.onload=cb;sc.onerror=()=>{if(NET){NET.st='err';NET.msg='Could not load the online module: check your internet connection.';netUI()}};document.head.append(sc)}
 function netStart(code,exp){netLeave(true);if(exp&&Date.now()>exp){NET={code,exp,st:'err',pl:{},msg:'This race room has closed after 1 hour. Type /smileyrace in the Telegram group for a new one.'};netUI();return}
-  const N=NET={code,exp:exp||Date.now()+3600e3,host:false,peer:null,cl:new Map(),hc:null,pl:{},course:0,st:'conn',me:null,res:null,rid:0,msg:'Connecting to room '+code+'…'};netUI();
+  const N=NET={code,exp:exp||Date.now()+3600e3,host:false,peer:null,cl:new Map(),wc:new Map(),hc:null,pl:{},course:0,st:'conn',me:null,res:null,rid:0,msg:'Connecting to room '+code+'…'};netUI();
   netLoad(()=>{if(NET!==N)return;const id=PEERPRE+code.toLowerCase();let pr;try{pr=new Peer(id,{debug:0})}catch(e){N.st='err';N.msg='Online play is not available in this browser.';netUI();return}N.peer=pr;
     pr.on('open',()=>{if(NET!==N)return;N.host=true;N.me=id;N.pl={[id]:{n:nickOf(),c:0,host:1}};N.st='lobby';N.msg='';raceTry=0;netUI()});
     pr.on('connection',c=>hostConn(N,c));
@@ -1116,18 +1116,20 @@ function netClient(N,hid){let pr;try{pr=new Peer({debug:0})}catch(e){return netF
 function netFail(N,e){N.st='err';N.msg='Connection problem'+(e&&e.type?' ('+e.type+')':'')+'. Check your internet and try again.';netUI()}
 function hostLost(N){if(N.left||NET!==N||N.lost)return;N.lost=1;if(RACE)raceAbort();if(Date.now()>N.exp){N.st='err';N.msg='This race room has closed.';netUI();return}
   if(raceTry++<5){N.st='conn';N.msg='The host left. Reconnecting to room '+N.code+'…';netUI();const c=N.code,x=N.exp;setTimeout(()=>{if(NET===N)netStart(c,x)},400+Math.random()*2200)}else{N.st='err';N.msg='Lost the connection to the room.';netUI()}}
-function netLeave(quiet){const N=NET;if(!N)return;N.left=1;try{if(N.hc)N.hc.send({y:'bye'})}catch(e){}try{for(const c of N.cl.values())c.send({y:'bye',host:1})}catch(e){}
+function netLeave(quiet){const N=NET;if(!N)return;N.left=1;try{if(N.hc)N.hc.send({y:'bye'})}catch(e){}try{for(const c of N.cl.values())c.send({y:'bye',host:1})}catch(e){}try{if(N.wc)for(const c of N.wc.values())c.send({y:'bye',host:1})}catch(e){}
   setTimeout(()=>{try{N.peer&&N.peer.destroy()}catch(e){}},300);NET=null;if(RACE)raceAbort();}
-const netSend=(N,m)=>{if(N.host){for(const c of N.cl.values())try{c.send(m)}catch(e){}}else if(N.hc)try{N.hc.send(m)}catch(e){}};
+const netSend=(N,m)=>{if(N.host){for(const c of N.cl.values())try{c.send(m)}catch(e){}if(N.wc&&/^(lob|go|res|bye)$/.test(m.y))for(const c of N.wc.values())try{c.send(m)}catch(e){}}else if(N.hc)try{N.hc.send(m)}catch(e){}};
 const lobMsg=N=>({y:'lob',pl:Object.fromEntries(Object.entries(N.pl).map(([k,p])=>[k,{n:p.n,c:p.c,host:p.host,fin:p.fin,late:p.late}])),course:N.course,exp:N.exp,st:N.st,rid:N.rid});
 function hostConn(N,c){c.on('data',d=>{if(NET!==N||!d||typeof d!=='object')return;
+    if(d.y==='hi'&&d.w){N.wc.set(c.peer,c);c.w=1;try{c.send(lobMsg(N))}catch(e){}return}
+    if(c.w)return;
     if(d.y==='hi'){if(Object.keys(N.pl).length>=8){c.send({y:'bye',why:'This room is full (8 players).'});return}if(Date.now()>N.exp){c.send({y:'bye',why:'This race room has closed after 1 hour.'});return}
       const used=Object.values(N.pl).map(p=>p.c);let col=0;while(used.includes(col))col++;N.cl.set(c.peer,c);N.pl[c.peer]={n:cleanNick(d.n),c:col,late:N.st==='race'?1:0};netSend(N,lobMsg(N));netUI();beep(660,.08,'triangle',.05)}
     else if(d.y==='nick'){const q=N.pl[c.peer];if(q){q.n=cleanNick(d.n);netSend(N,lobMsg(N));netUI()}}
     else if(d.y==='pos'){const q=N.pl[c.peer];if(q&&N.st==='race'&&d.r===N.rid){q.x=+d.x||0;q.yy=+d.yy||0;q.f=d.f<0?-1:1;q.on=1}}
     else if(d.y==='fin'){if(d.r===N.rid)hostFin(N,c.peer,+d.t)}
     else if(d.y==='bye'){c.close()}});
-  c.on('close',()=>{if(NET!==N)return;N.cl.delete(c.peer);delete N.pl[c.peer];netSend(N,lobMsg(N));hostCheck(N);netUI()});c.on('error',()=>{})}
+  c.on('close',()=>{if(NET!==N)return;if(c.w){N.wc.delete(c.peer);return}N.cl.delete(c.peer);delete N.pl[c.peer];netSend(N,lobMsg(N));hostCheck(N);netUI()});c.on('error',()=>{})}
 function clientData(N,d){if(NET!==N||!d||typeof d!=='object')return;
   if(d.y==='lob'){N.msg='';const old=N.pl;N.pl={};for(const[k,p]of Object.entries(d.pl||{}).slice(0,8))N.pl[k]={...(old[k]||{}),n:cleanNick(p.n),c:p.c|0,host:p.host,fin:p.fin,late:p.late};N.course=d.course|0;N.exp=+d.exp||N.exp;if(N.st!=='race'&&N.st!=='res'||d.st==='lobby')N.st=d.st==='race'?'wait':'lobby';N.rid=d.rid|0;if(!RACE||N.st!=='race')netUI();else raceList()}
   else if(d.y==='go'){N.rid=d.rid|0;N.course=d.course|0;N.st='race';N.res=null;startRace(RACEST.includes(d.st)?d.st:1)}
@@ -1137,15 +1139,15 @@ function clientData(N,d){if(NET!==N||!d||typeof d!=='object')return;
   else if(d.y==='bye'){N.left=1;if(RACE)raceAbort();N.st='err';N.msg=d.why?String(d.why).slice(0,160):'The room was closed.';try{N.peer.destroy()}catch(e){}netUI()}}
 function hostStart(){const N=NET;if(!N||!N.host||N.st==='race')return;if(Date.now()>N.exp){netUI();return}
   const st=N.course?N.course:RACEST[Math.floor(Math.random()*RACEST.length)];N.rid++;N.st='race';N.res=null;N.endAt=0;
-  for(const p of Object.values(N.pl)){p.fin=undefined;p.late=0;p.on=0;p.x=0}netSend(N,{y:'go',st,course:N.course,rid:N.rid});netSend(N,lobMsg(N));startRace(st)}
+  for(const p of Object.values(N.pl)){p.fin=undefined;p.late=0;p.on=0;p.x=0}netSend(N,{y:'go',st,course:N.course,rid:N.rid,names:Object.values(N.pl).map(p=>p.n),tn:`World ${stageLbl(st)} · ${WORLDS[Math.floor((st-1)/2)].name}`});N.tn=`World ${stageLbl(st)} · ${WORLDS[Math.floor((st-1)/2)].name}`;netSend(N,lobMsg(N));startRace(st)}
 function hostFin(N,id,t){const q=N.pl[id];if(!q||q.fin!=null||!(t>0))return;q.fin=Math.round(t);if(!N.endAt)N.endAt=Date.now()+60000;netSend(N,lobMsg(N));hostCheck(N);if(RACE)raceList()}
 function hostCheck(N){if(!N.host||N.st!=='race')return;const ps=Object.values(N.pl).filter(p=>!p.late);if(ps.length&&ps.every(p=>p.fin!=null))hostEnd(N)}
 function hostEnd(N){const list=Object.entries(N.pl).filter(([k,p])=>!p.late).map(([k,p])=>({i:k,n:p.n,c:p.c,t:p.fin==null?null:p.fin})).sort((a,b)=>(a.t==null?1e12:a.t)-(b.t==null?1e12:b.t));
-  N.st='res';N.res=list;for(const p of Object.values(N.pl))p.late=0;netSend(N,{y:'res',list});netSend(N,lobMsg(N));raceEndLocal()}
+  N.st='res';N.res=list;for(const p of Object.values(N.pl))p.late=0;netSend(N,{y:'res',list,rid:N.rid,tn:N.tn||''});netSend(N,lobMsg(N));raceEndLocal()}
 setInterval(()=>{const N=NET;if(!N||!N.me)return;const now=Date.now();
   if(N.host){if(N.st==='race'&&P){const me=N.pl[N.me];if(me&&RACE&&!P.hidden){me.x=Math.round(P.x);me.yy=Math.round(P.y);me.f=P.face||1;me.on=1}
       const p={};for(const[k,q]of Object.entries(N.pl))if(q.on)p[k]=[q.x,q.yy,q.f];netSend(N,{y:'pos',p});if(N.endAt&&now>N.endAt)hostEnd(N)}
-    if(now>N.exp&&N.st!=='race'&&!N.closed){N.closed=1;for(const c of N.cl.values())try{c.send({y:'bye',why:'This race room has closed after 1 hour. Type /smileyrace in the Telegram group for a new one.'})}catch(e){}N.st='err';N.msg='This race room has closed after 1 hour.';netUI()}}
+    if(now>N.exp&&N.st!=='race'&&!N.closed){N.closed=1;try{for(const c of N.wc.values())c.send({y:'bye',cl:1})}catch(e){}for(const c of N.cl.values())try{c.send({y:'bye',why:'This race room has closed after 1 hour. Type /smileyrace in the Telegram group for a new one.'})}catch(e){}N.st='err';N.msg='This race room has closed after 1 hour.';netUI()}}
   else if(N.st==='race'&&RACE&&P&&N.hc&&!P.hidden)try{N.hc.send({y:'pos',r:N.rid,x:Math.round(P.x),yy:Math.round(P.y),f:P.face||1})}catch(e){}},100);
 function startRace(st){const N=NET;if(!N)return;$('mm').hidden=true;$('pz').hidden=true;$('wr').hidden=true;$('pick').hidden=true;$('gw').hidden=true;ov.hidden=true;
   if(raceDiff==null)raceDiff=DIFF;DIFF=1;RACE=true;RUSH=PRACTICE=DAILY=BONUS=false;NGP=0;if(auto)setAuto(false);
