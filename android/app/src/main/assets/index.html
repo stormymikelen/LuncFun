@@ -1094,10 +1094,11 @@ const cleanNick=n=>String(n||'').replace(/[^\p{L}\p{N} _.\-]/gu,'').trim().slice
 const fmtR=ms=>ms==null?'DNF':Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+Math.floor(ms%1000/100);
 const ord=n=>n+(n%10===1&&n%100!==11?'st':n%10===2&&n%100!==12?'nd':n%10===3&&n%100!==13?'rd':'th');
 function roomFromURL(){try{const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1));
-  const raw=String(q.get('room')||h.get('room')||q.get('tgWebAppStartParam')||h.get('tgWebAppStartParam')||''),m=raw.match(/^(?:race[_-]?)?([A-Za-z0-9]{5})(?:[_-]([0-9a-z]{1,9}))?$/i);
+  const raw=String(q.get('room')||h.get('room')||q.get('tgWebAppStartParam')||h.get('tgWebAppStartParam')||q.get('startapp')||(window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.start_param)||''),m=raw.match(/^(?:race[_-]?)?([A-Za-z0-9]{5})(?:[_-]([0-9a-z]{1,9}))?$/i);
   return m?{code:m[1].toUpperCase(),exp:m[2]?parseInt(m[2],36)*1000:0}:null}catch(e){return null}}
 const newCode=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
-const roomLink=N=>location.origin+location.pathname+'?room='+N.code+'-'+Math.floor(N.exp/1000).toString(36);
+const TGAPP='https://t.me/cosmosluncbot/SmileyRun';
+const roomLink=N=>TGAPP+'?startapp='+N.code+'_'+Math.floor(N.exp/1000).toString(36);
 function netLoad(cb){if(window.Peer)return cb();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';sc.onload=cb;sc.onerror=()=>{if(NET){NET.st='err';NET.msg='Could not load the online module: check your internet connection.';netUI()}};document.head.append(sc)}
 function netStart(code,exp){netLeave(true);if(exp&&Date.now()>exp){NET={code,exp,st:'err',pl:{},msg:'This race room has closed after 1 hour. Type /smileyrace in the Telegram group for a new one.'};netUI();return}
   const N=NET={code,exp:exp||Date.now()+3600e3,host:false,peer:null,cl:new Map(),wc:new Map(),hc:null,pl:{},course:0,st:'conn',me:null,res:null,rid:0,msg:'Connecting to room '+code+'…'};netUI();
