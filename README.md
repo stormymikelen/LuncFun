@@ -72,3 +72,11 @@ The game shows a "Legal & privacy" screen (link on the title screen):
 - Add the game link (https://stormymikelen.github.io/LuncFun/) to the bot description with BotFather (`/setdescription`), with a line such as "Terms and privacy: open the game and tap Legal & privacy".
 - Do not add official logos of Terra Classic, Terraform Labs or any exchange to the game; use only the LUNC name and your own Lunc Fun logo.
 - If you change how data is handled, update the Legal & privacy screen and its "Last updated" date.
+
+
+## 🏁 Smiley Race (multijoueur en ligne)
+
+- Dans le groupe, tape **/smileyrace** (ou /srace) : le bot poste un salon avec un code et un bouton « Join the race », valable **1 heure** (le message passe en « closed » au bout d'une heure).
+- Jusqu'à 8 joueurs sur le même niveau, en direct ; le premier arrivé héberge le salon, si l'hôte part un autre joueur reprend.
+- Connexion directe entre joueurs (WebRTC via PeerJS). Le bot ne stocke rien : il génère juste un code au hasard.
+- Si c'est **Cosmos-Bot** qui lit les commandes (serveur en `MODE=none`), recopier la fonction `openRace` de `server.js` dans Cosmos-Bot (lien : `https://stormymikelen.github.io/LuncFun/?room=CODE-EXPIRATION_BASE36`).

@@ -84,6 +84,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .card .pips{display:flex;gap:4px;margin-top:2px}.card .pips i{width:10px;height:10px;border-radius:50%;background:#ffffff26}.card .pips i.on{background:var(--c)}.card .pips i.nw{background:#fff;box-shadow:0 0 8px var(--c)}
 .card:hover{transform:translateY(-3px)}
 .card:focus-visible{outline:3px solid #fff;outline-offset:3px}
+body.padf :focus{outline:3px solid #ff5d8f!important;outline-offset:3px}
 .card.chosen{outline:4px solid #4fd66a;outline-offset:3px;box-shadow:0 0 34px #4fd66a;transform:scale(1.05)}
 @media(max-width:600px){
   .cards{grid-template-columns:1fr;gap:8px}
@@ -150,6 +151,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .muteBtn .slash{display:none}.muteBtn.off{opacity:.75}.muteBtn.off .slash{display:inline}
 .muteBtn:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
 #mmInfo{white-space:pre-line}
+.rlist{margin:8px auto;padding-left:22px;text-align:left;max-width:340px;font-weight:700;line-height:1.7}
+.nkrow{display:flex;gap:8px;align-items:center;justify-content:center;margin:8px 0;font-weight:700}.nkrow input{font:inherit;padding:6px 10px;border-radius:10px;border:2px solid #ffd23f;background:#0b1442;color:#fff;width:150px}
 .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;justify-content:safe center;gap:12px;text-align:center;padding:20px;background:radial-gradient(circle at 50% 40%,#1b2a80ee,#070d30f2);overflow:auto}
 .ov[hidden]{display:none}
 .ov h2{font:400 clamp(30px,6vw,52px)/1.05 'Lilita One',system-ui,sans-serif;margin:0;color:var(--gold);text-wrap:balance}
@@ -237,7 +240,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
   </div>
   <div><div class="skBtns" id="skBtns"></div><button class="jump" data-k="j" aria-label="Jump">Jump</button></div>
 </div>
-<p class="help">On a phone, touch anywhere: the left or right half of the screen moves, the top of the game jumps, and a quick double tap anywhere jumps too (tap again in the air for a double jump if you have one). Keyboard: arrows or A/D to move, Space or W to jump. Hold jump to jump higher, tap it again to swim in the ocean, hold it to fly with the rocket power-up. Each world has 2 levels; stomp the boss of the second one to unlock its rocket. Hits cost health (red bar at the top); you lose a life only when it is empty or when you fall in a pit. Coins heal a little, beating a boss heals half. Blue bumpers turn you into a rolling ball that burns enemies and runs loops; red springs send you to the high road, where secret chests hide. Bosses drop 1 chest: grab it before the rocket. Spiky bears can't be stomped: jump over them or zap them with Laser Eyes. Auto button or P: the smiley plays by itself and moves on to the next world on its own (no leaderboard). Music button or M: music on or off. Hanger button or I: wardrobe, change what your smiley wears with the items found in this run (the game pauses). Pick a starting skill, then earn XP from coins, enemies and bosses: each level lets you pick 1 of 3 skills (key 1, 2 or 3). Active skills cost stamina (blue bar), which refills with every coin: use them with their buttons or keys 1 to 4 (E or Shift for the first). Every boss drops a random piece of gear, outfit or skin that your smiley wears. In endless mode, random bosses attack and drop lots of loot, including legendary items you can only get there. Every item you find is kept in your Dex. At the end of a run you get a poster of your smiley, and a square Telegram avatar, to download.</p>
+<p class="help">On a phone, touch anywhere: the left or right half of the screen moves, the top of the game jumps, and a quick double tap anywhere jumps too (tap again in the air for a double jump if you have one). Keyboard: arrows or A/D to move, Space or W to jump. Controller (PS5, PS4, Xbox): stick or D-pad to move, Cross jumps, Square/Triangle/Circle/R1 use skills 1-4, Options pauses, touchpad or L1 opens the wardrobe, Create toggles auto mode; in menus the D-pad moves, Cross selects and Circle goes back. Hold jump to jump higher, tap it again to swim in the ocean, hold it to fly with the rocket power-up. Each world has 2 levels; stomp the boss of the second one to unlock its rocket. Hits cost health (red bar at the top); you lose a life only when it is empty or when you fall in a pit. Coins heal a little, beating a boss heals half. Blue bumpers turn you into a rolling ball that burns enemies and runs loops; red springs send you to the high road, where secret chests hide. Bosses drop 1 chest: grab it before the rocket. Spiky bears can't be stomped: jump over them or zap them with Laser Eyes. Auto button or P: the smiley plays by itself and moves on to the next world on its own (no leaderboard). Music button or M: music on or off. Hanger button or I: wardrobe, change what your smiley wears with the items found in this run (the game pauses). Pick a starting skill, then earn XP from coins, enemies and bosses: each level lets you pick 1 of 3 skills (key 1, 2 or 3). Active skills cost stamina (blue bar), which refills with every coin: use them with their buttons or keys 1 to 4 (E or Shift for the first). Every boss drops a random piece of gear, outfit or skin that your smiley wears. In endless mode, random bosses attack and drop lots of loot, including legendary items you can only get there. Every item you find is kept in your Dex. At the end of a run you get a poster of your smiley, and a square Telegram avatar, to download.</p>
 
 <style>
 .lb{margin-top:22px;background:var(--panel);border-radius:18px;padding:16px clamp(14px,3vw,24px);border:2px solid #ffd23f44}
@@ -328,6 +331,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
       <p>Not affiliated with, endorsed or sponsored by Terraform Labs, Telegram or any exchange. Names are only used for community fun, and no official logo of these companies or projects is used.</p>
       <h3>Your data</h3>
       <p id="lgData"></p>
+      <h3>Online race</h3>
+      <p>Only if you open an online race: your device connects directly to the other players of the room (WebRTC, through the free PeerJS service at peerjs.com, which relays the connection and may route it through its servers when a direct link is not possible). The nickname you choose, your position during the race and your finish time are sent to the players of the room, and like any internet connection the connection reveals your IP address to the players and to PeerJS. Nothing is saved by the game or the bot: the room disappears when the players leave, and at the latest 1 hour after it was opened. Do not use your real name as a nickname.</p>
       <h3>Publisher and hosting</h3>
       <p>Published as a non-commercial hobby project by the admins of the Funntoken Telegram group. Game page hosted by GitHub Pages: GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA. Telegram bot server hosted by Render: Render Services, Inc., San Francisco, CA, USA.</p>
       <h3>Credits</h3>
@@ -536,7 +541,7 @@ let lvlN=1,lives=3,coins=0,burned=0,startCoins=0,startBurned=0,best=0,bestD=0,di
 try{best=+localStorage.getItem('luncfun-best')||0;bestD=+localStorage.getItem('luncfun-bestd')||0}catch(e){}
 const fmt=v=>(v*1000).toLocaleString('en-US');
 function hud(){
-  $('hL').textContent=mode==='endless'||RUSH||BONUS?'':'W';$('hLvl').textContent=BONUS?'BONUS 0:'+String(Math.max(0,Math.ceil(bonusT/60))).padStart(2,'0'):mode==='endless'?dist+' m':RUSH?`Boss ${lvlN/2}/10`:stageLbl(lvlN);
+  $('hL').textContent=mode==='endless'||RUSH||BONUS||RACE?'':'W';$('hLvl').textContent=RACE?(()=>{const[r,n]=raceRank();return `${ord(r)}/${n} · `+(raceT0&&state==='play'?fmtR(performance.now()-raceT0):raceT0?'done':'ready')})():BONUS?'BONUS 0:'+String(Math.max(0,Math.ceil(bonusT/60))).padStart(2,'0'):mode==='endless'?dist+' m':RUSH?`Boss ${lvlN/2}/10`:stageLbl(lvlN);
   $('hCoin').textContent=coins>=10?coins.toLocaleString('en-US')+'k':fmt(coins);$('ovBest').textContent=best?'Best: '+fmt(best)+' LUNC'+(bestD?' · endless '+bestD+' m':''):'';$('hBurn').textContent=burned;$('hLife').textContent=lives;$('best').textContent=fmt(best);$('bestD').textContent=bestD;
 }
 let ac=null;
@@ -875,7 +880,7 @@ function avatarImg(ge,order,pose){
   finally{ctx=oCtx;PHY=oPHY;GE=oGE;geOrder=oOrder}
   return c.toDataURL('image/png');
 }
-function openGearWin(){
+function openGearWin(){if(RACE){gearQueue.length=0;return}
   const {g,fresh,pose}=gearQueue.shift();state='gearwin';gwT=0;gwPose=pose?pose.id:(RUNPOSES.length?RUNPOSES[Math.floor(Math.random()*RUNPOSES.length)]:'hype');$('gwImg').classList.remove('dance');
   const before=Object.assign({},GE);before[g.id]--;if(before[g.id]<=0)delete before[g.id];
   const ord=geOrder.slice();ord.splice(ord.lastIndexOf(g.id),1);
@@ -918,13 +923,13 @@ const ACH=[
   {id:'pose5',n:'Poser',d:'Collect 5 poses.'},{id:'poseall',n:'Supermodel',d:'Collect every pose.'},{id:'dex25',n:'Collector',d:'Find 25 items or skins.'},
   {id:'dex60',n:'Hoarder',d:'Find 60 items or skins.'},{id:'rush',n:'Boss Rush',d:'Beat all 10 bosses in Boss Rush.'},{id:'rush8',n:'Speedrunner',d:'Finish Boss Rush in under 8 minutes.'},
   {id:'shop',n:'Big Spender',d:'Buy something in the shop.'},{id:'char',n:'New Face',d:'Play with another character.'},{id:'loop',n:'Sonic Smile',d:'Roll through a loop.'},
-  {id:'mini',n:'Giant Slayer',d:'Beat a mini-boss in the middle of a level.'},{id:'bonus',n:'Bonus Hunter',d:'Clear a bonus stage before the timer runs out.'},{id:'rottimax',n:'Good Boy',d:'Raise Rotti to level 10.'},{id:'secret',n:'Void Walker',d:'Beat the Shadow Smiley in the secret world.'},{id:'season',n:'Party Animal',d:'Collect a limited event pose or Rotti outfit.'}];
+  {id:'race',n:'Race Winner',d:'Win an online Smiley Race.'},{id:'mini',n:'Giant Slayer',d:'Beat a mini-boss in the middle of a level.'},{id:'bonus',n:'Bonus Hunter',d:'Clear a bonus stage before the timer runs out.'},{id:'rottimax',n:'Good Boy',d:'Raise Rotti to level 10.'},{id:'secret',n:'Void Walker',d:'Beat the Shadow Smiley in the secret world.'},{id:'season',n:'Party Animal',d:'Collect a limited event pose or Rotti outfit.'}];
 function secretCheck(){if(META.secretU)return;if(META.ach.hard||ACH.filter(a=>a.id!=='secret'&&a.id!=='season').every(a=>META.ach[a.id])){META.secretU=1;saveMeta();setTimeout(()=>{banner=200;bannerTxt='SECRET WORLD UNLOCKED: The Void Vault!'},2600)}}
 secretCheck();
 function trophy(id){if(META.ach[id])return;const a=ACH.find(x=>x.id===id);if(!a)return;META.ach[id]=Date.now();saveMeta();secretCheck();setTimeout(()=>{banner=170;bannerTxt='TROPHY UNLOCKED: '+a.n+'!';[523,784,1047,1568].forEach((f,i)=>setTimeout(()=>beep(f,.14,'square',.05),i*80))},400)}
 function dexChecks(){const n=GEAR.filter(g=>DEX[g.id]).length,pn=POSES.filter(q=>DEX['pose:'+q.id]).length;if(n>=25)trophy('dex25');if(n>=60)trophy('dex60');if(pn>=5)trophy('pose5');if(POSES.filter(q=>!q.ev).every(q=>DEX['pose:'+q.id]))trophy('poseall')}
 function bankRun(){if(RS.banked||autoUsed)return 0;RS.banked=true;META.bank+=coins;saveMeta();return coins}
-function saveRun(){if(mode!=='story'||!P||RUSH||PRACTICE||BONUS)return;try{localStorage.setItem(SAVEK,JSON.stringify({v:1,lvl:lvlN,diff:DIFF,lives,coins:startCoins,burned:startBurned,SK,BS,GE,geOrder,GC,WR,xp,xpLvl,sta,auto:autoUsed,poses:RUNPOSES,ngp:NGP}))}catch(e){}}
+function saveRun(){if(mode!=='story'||!P||RUSH||PRACTICE||BONUS||RACE)return;try{localStorage.setItem(SAVEK,JSON.stringify({v:1,lvl:lvlN,diff:DIFF,lives,coins:startCoins,burned:startBurned,SK,BS,GE,geOrder,GC,WR,xp,xpLvl,sta,auto:autoUsed,poses:RUNPOSES,ngp:NGP}))}catch(e){}}
 function loadSave(){try{const d=JSON.parse(localStorage.getItem(SAVEK)||'null');return d&&d.v===1&&d.lvl>=1&&d.lvl<=STAGES+2?d:null}catch(e){return null}}
 function clearSave(){try{localStorage.removeItem(SAVEK)}catch(e){}}
 function continueRun(){const d=loadSave();if(!d){newGame();return}RUSH=PRACTICE=false;
@@ -955,7 +960,7 @@ function allyStep(){
 function resetRun(){ally=null;inkT=0;RUNPOSES=META.owned.pose.filter(x=>PD[x]);RS={burn:0,coin:0,loop:0,secret:0,combo:0,pow:0,skill:0,boss:0,clean:0,bossHit:false,banked:false};rollChal();rushT=0;lastPose=null;poseCd=0;idleT=0;WR={};BS={};SK={acts:{}};GE={};geOrder=[];GC={};GX={};bossKills=0;xp=0;xpLvl=1;pendingLv=0;greedAcc=0;xpAcc=0;starter=false;sta=100;drops=[];xpHud();skHud();staHud();gearHud()}
 function starterPick(){pendingLv=1;starter=true}
 const xpNeed=()=>40+xpLvl*55;
-function addXP(n){const xb=(GX.xp||0)+.15*(SK.brain||0);if(xb){xpAcc+=n*xb;n+=Math.floor(xpAcc);xpAcc-=Math.floor(xpAcc)}xp+=n;let up=false;while(xp>=xpNeed()){xp-=xpNeed();xpLvl++;pendingLv++;up=true}if(up&&P){banner=70;bannerTxt='LEVEL UP!';spark(P.x+13,P.y,'#4fd66a',20)}xpHud()}
+function addXP(n){if(RACE)return;const xb=(GX.xp||0)+.15*(SK.brain||0);if(xb){xpAcc+=n*xb;n+=Math.floor(xpAcc);xpAcc-=Math.floor(xpAcc)}xp+=n;let up=false;while(xp>=xpNeed()){xp-=xpNeed();xpLvl++;pendingLv++;up=true}if(up&&P){banner=70;bannerTxt='LEVEL UP!';spark(P.x+13,P.y,'#4fd66a',20)}xpHud()}
 function xpHud(){$('hXp').textContent=xpLvl;$('xpFill').style.width=Math.min(100,xp/xpNeed()*100)+'%'}
 function skLvl(id){return SKD[id].tag==='Active'?((SK.acts&&SK.acts[id])||0):(SK[id]||0)}
 function coinGain(){let g=P&&P.x2>0?2:1;const gr=.5*(SK.greed||0)+(GX.lunc||0);if(gr){greedAcc+=gr;while(greedAcc>=1){greedAcc--;g++}}addSta(5+(GX.coinSta||0));return g}
@@ -1047,7 +1052,7 @@ function loadLevel(n){BONUS=false;queueMicrotask(saveRun);
   const bn=Math.max(1,wn+DF().bn);boss=bossSt?{x:G.bx1-64,y:9*T-30,w:60,h:56,vx:0,vy:0,dir:-1,sp:.9+.15*bn,hp:Math.max(4,Math.round((8+Math.floor(wn*1.3))*DF().bh*(1+.5*NGP))),n:bn,bt:WORLDS[wi].bt,wi,charge:0,inv:0,t:0,on:false,dead:0,awake:false,x0:G.bx0,x1:G.bx1}:null;if(boss)boss.max=boss.hp;
   rocket={x:G.rx*T,y:8*T,vy:0,fly:false};begin();banner=150;bannerTxt=RUSH?`Boss Rush ${n/2}/10: ${WORLDS[wi].boss}`:`World ${stageLbl(n)}: ${WORLDS[wi].name}${WORLDS[wi].secret?' (secret)':''}${bossSt?' (boss)':''} · ${DF().name}${NGP?' · NG+'+NGP:''}${PRACTICE?' · practice':''}`;
   if(RUSH&&boss&&P){P.x=G.bx0-3*T;P.y=9*T-30}
-  if(!RUSH&&!PRACTICE&&n>META.maxSt){META.maxSt=n;saveMeta()}
+  if(!RUSH&&!PRACTICE&&!RACE&&n>META.maxSt){META.maxSt=n;saveMeta()}
 }
 const dayKey=()=>new Date().toISOString().slice(0,10);
 const daySeed=()=>{let h=2166136261;for(const c of 'luncfun-'+dayKey()){h^=c.charCodeAt(0);h=Math.imul(h,16777619)>>>0}return h%1e6};
@@ -1083,6 +1088,109 @@ function endBonus(done){if(state!=='play')return;const tb=done?Math.ceil(bonusT/
   if(done){P.hidden=true;rocket.fly=true;if(!autoUsed)trophy('bonus')}else{banner=0;say(P.x+13,P.y-20,'TIME UP!','#ff5d8f')}
   [523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle',.06),i*120));hud();
   setTimeout(()=>show(done?'Bonus stage clear!':'Time up!',`+${fmt(got)} LUNC from the bonus stage${tb?', including a '+fmt(tb)+' LUNC time bonus':''}. Next stop: World ${stageLbl(lvlN+1)} in ${WORLDS[Math.floor(lvlN/2)].name}.`,[['Next level',()=>loadLevel(lvlN+1)]],false,true),1500)}
+
+// ---------- Online race: up to 8 players race on the same level, device to device (PeerJS / WebRTC), nothing stored
+const NETV=1,PEERPRE='luncfun-race-',NCOL=['#ffd23f','#3fd1ff','#ff5d8f','#4fd66a','#b77cf0','#ff8a3d','#ffffff','#7cf0c9'];
+const RACEST=[1,3,5,7,9,11,13,15,17,19];
+let NET=null,RACE=false,raceCD=0,raceFrz=0,raceT0=0,raceDiff=null,raceTry=0,urlRoomDone=false;
+const nickOf=()=>{if(!META.set.nick){META.set.nick='Smiley'+(100+Math.floor(Math.random()*900));saveMeta()}return META.set.nick};
+const cleanNick=n=>String(n||'').replace(/[^\p{L}\p{N} _.\-]/gu,'').trim().slice(0,12)||'Smiley';
+const fmtR=ms=>ms==null?'DNF':Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0')+'.'+Math.floor(ms%1000/100);
+const ord=n=>n+(n%10===1&&n%100!==11?'st':n%10===2&&n%100!==12?'nd':n%10===3&&n%100!==13?'rd':'th');
+function roomFromURL(){try{const q=new URLSearchParams(location.search),h=new URLSearchParams(location.hash.slice(1));
+  const raw=String(q.get('room')||h.get('room')||q.get('tgWebAppStartParam')||h.get('tgWebAppStartParam')||''),m=raw.match(/^(?:race[_-]?)?([A-Za-z0-9]{5})(?:[_-]([0-9a-z]{1,9}))?$/i);
+  return m?{code:m[1].toUpperCase(),exp:m[2]?parseInt(m[2],36)*1000:0}:null}catch(e){return null}}
+const newCode=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let c='';for(let i=0;i<5;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
+const roomLink=N=>location.origin+location.pathname+'?room='+N.code+'-'+Math.floor(N.exp/1000).toString(36);
+function netLoad(cb){if(window.Peer)return cb();const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';sc.onload=cb;sc.onerror=()=>{if(NET){NET.st='err';NET.msg='Could not load the online module: check your internet connection.';netUI()}};document.head.append(sc)}
+function netStart(code,exp){netLeave(true);if(exp&&Date.now()>exp){NET={code,exp,st:'err',pl:{},msg:'This race room has closed after 1 hour. Type /smileyrace in the Telegram group for a new one.'};netUI();return}
+  const N=NET={code,exp:exp||Date.now()+3600e3,host:false,peer:null,cl:new Map(),hc:null,pl:{},course:0,st:'conn',me:null,res:null,rid:0,msg:'Connecting to room '+code+'…'};netUI();
+  netLoad(()=>{if(NET!==N)return;const id=PEERPRE+code.toLowerCase();let pr;try{pr=new Peer(id,{debug:0})}catch(e){N.st='err';N.msg='Online play is not available in this browser.';netUI();return}N.peer=pr;
+    pr.on('open',()=>{if(NET!==N)return;N.host=true;N.me=id;N.pl={[id]:{n:nickOf(),c:0,host:1}};N.st='lobby';N.msg='';raceTry=0;netUI()});
+    pr.on('connection',c=>hostConn(N,c));
+    pr.on('error',e=>{if(NET!==N)return;if(e&&e.type==='unavailable-id'&&!N.host){try{pr.destroy()}catch(x){}netClient(N,id)}else netFail(N,e)})})}
+function netClient(N,hid){let pr;try{pr=new Peer({debug:0})}catch(e){return netFail(N,e)}N.peer=pr;
+  pr.on('open',me=>{if(NET!==N)return;N.me=me;const c=pr.connect(hid,{reliable:true});N.hc=c;
+    c.on('open',()=>c.send({y:'hi',n:nickOf(),v:NETV}));c.on('data',d=>clientData(N,d));c.on('close',()=>{if(NET===N&&!N.left)hostLost(N)});c.on('error',()=>{})});
+  pr.on('error',e=>{if(NET!==N)return;if(e&&e.type==='peer-unavailable')hostLost(N);else netFail(N,e)})}
+function netFail(N,e){N.st='err';N.msg='Connection problem'+(e&&e.type?' ('+e.type+')':'')+'. Check your internet and try again.';netUI()}
+function hostLost(N){if(N.left||NET!==N||N.lost)return;N.lost=1;if(RACE)raceAbort();if(Date.now()>N.exp){N.st='err';N.msg='This race room has closed.';netUI();return}
+  if(raceTry++<5){N.st='conn';N.msg='The host left. Reconnecting to room '+N.code+'…';netUI();const c=N.code,x=N.exp;setTimeout(()=>{if(NET===N)netStart(c,x)},400+Math.random()*2200)}else{N.st='err';N.msg='Lost the connection to the room.';netUI()}}
+function netLeave(quiet){const N=NET;if(!N)return;N.left=1;try{if(N.hc)N.hc.send({y:'bye'})}catch(e){}try{for(const c of N.cl.values())c.send({y:'bye',host:1})}catch(e){}
+  setTimeout(()=>{try{N.peer&&N.peer.destroy()}catch(e){}},300);NET=null;if(RACE)raceAbort();}
+const netSend=(N,m)=>{if(N.host){for(const c of N.cl.values())try{c.send(m)}catch(e){}}else if(N.hc)try{N.hc.send(m)}catch(e){}};
+const lobMsg=N=>({y:'lob',pl:Object.fromEntries(Object.entries(N.pl).map(([k,p])=>[k,{n:p.n,c:p.c,host:p.host,fin:p.fin,late:p.late}])),course:N.course,exp:N.exp,st:N.st,rid:N.rid});
+function hostConn(N,c){c.on('data',d=>{if(NET!==N||!d||typeof d!=='object')return;
+    if(d.y==='hi'){if(Object.keys(N.pl).length>=8){c.send({y:'bye',why:'This room is full (8 players).'});return}if(Date.now()>N.exp){c.send({y:'bye',why:'This race room has closed after 1 hour.'});return}
+      const used=Object.values(N.pl).map(p=>p.c);let col=0;while(used.includes(col))col++;N.cl.set(c.peer,c);N.pl[c.peer]={n:cleanNick(d.n),c:col,late:N.st==='race'?1:0};netSend(N,lobMsg(N));netUI();beep(660,.08,'triangle',.05)}
+    else if(d.y==='nick'){const q=N.pl[c.peer];if(q){q.n=cleanNick(d.n);netSend(N,lobMsg(N));netUI()}}
+    else if(d.y==='pos'){const q=N.pl[c.peer];if(q&&N.st==='race'&&d.r===N.rid){q.x=+d.x||0;q.yy=+d.yy||0;q.f=d.f<0?-1:1;q.on=1}}
+    else if(d.y==='fin'){if(d.r===N.rid)hostFin(N,c.peer,+d.t)}
+    else if(d.y==='bye'){c.close()}});
+  c.on('close',()=>{if(NET!==N)return;N.cl.delete(c.peer);delete N.pl[c.peer];netSend(N,lobMsg(N));hostCheck(N);netUI()});c.on('error',()=>{})}
+function clientData(N,d){if(NET!==N||!d||typeof d!=='object')return;
+  if(d.y==='lob'){N.msg='';const old=N.pl;N.pl={};for(const[k,p]of Object.entries(d.pl||{}).slice(0,8))N.pl[k]={...(old[k]||{}),n:cleanNick(p.n),c:p.c|0,host:p.host,fin:p.fin,late:p.late};N.course=d.course|0;N.exp=+d.exp||N.exp;if(N.st!=='race'&&N.st!=='res'||d.st==='lobby')N.st=d.st==='race'?'wait':'lobby';N.rid=d.rid|0;if(!RACE||N.st!=='race')netUI();else raceList()}
+  else if(d.y==='go'){N.rid=d.rid|0;N.course=d.course|0;N.st='race';N.res=null;startRace(RACEST.includes(d.st)?d.st:1)}
+  else if(d.y==='pos'){if(N.st!=='race')return;for(const[k,v]of Object.entries(d.p||{}))if(k!==N.me&&N.pl[k]&&Array.isArray(v)){const q=N.pl[k];q.x=+v[0]||0;q.yy=+v[1]||0;q.f=v[2]<0?-1:1;q.on=1}}
+  else if(d.y==='res'){N.res=(d.list||[]).slice(0,8).map(r=>({i:String(r.i||''),n:cleanNick(r.n),c:r.c|0,t:r.t==null?null:+r.t}));N.st='res';raceEndLocal()}
+  else if(d.y==='bye'&&d.host){hostLost(N)}
+  else if(d.y==='bye'){N.left=1;if(RACE)raceAbort();N.st='err';N.msg=d.why?String(d.why).slice(0,160):'The room was closed.';try{N.peer.destroy()}catch(e){}netUI()}}
+function hostStart(){const N=NET;if(!N||!N.host||N.st==='race')return;if(Date.now()>N.exp){netUI();return}
+  const st=N.course?N.course:RACEST[Math.floor(Math.random()*RACEST.length)];N.rid++;N.st='race';N.res=null;N.endAt=0;
+  for(const p of Object.values(N.pl)){p.fin=undefined;p.late=0;p.on=0;p.x=0}netSend(N,{y:'go',st,course:N.course,rid:N.rid});netSend(N,lobMsg(N));startRace(st)}
+function hostFin(N,id,t){const q=N.pl[id];if(!q||q.fin!=null||!(t>0))return;q.fin=Math.round(t);if(!N.endAt)N.endAt=Date.now()+60000;netSend(N,lobMsg(N));hostCheck(N);if(RACE)raceList()}
+function hostCheck(N){if(!N.host||N.st!=='race')return;const ps=Object.values(N.pl).filter(p=>!p.late);if(ps.length&&ps.every(p=>p.fin!=null))hostEnd(N)}
+function hostEnd(N){const list=Object.entries(N.pl).filter(([k,p])=>!p.late).map(([k,p])=>({i:k,n:p.n,c:p.c,t:p.fin==null?null:p.fin})).sort((a,b)=>(a.t==null?1e12:a.t)-(b.t==null?1e12:b.t));
+  N.st='res';N.res=list;for(const p of Object.values(N.pl))p.late=0;netSend(N,{y:'res',list});netSend(N,lobMsg(N));raceEndLocal()}
+setInterval(()=>{const N=NET;if(!N||!N.me)return;const now=Date.now();
+  if(N.host){if(N.st==='race'&&P){const me=N.pl[N.me];if(me&&RACE&&!P.hidden){me.x=Math.round(P.x);me.yy=Math.round(P.y);me.f=P.face||1;me.on=1}
+      const p={};for(const[k,q]of Object.entries(N.pl))if(q.on)p[k]=[q.x,q.yy,q.f];netSend(N,{y:'pos',p});if(N.endAt&&now>N.endAt)hostEnd(N)}
+    if(now>N.exp&&N.st!=='race'&&!N.closed){N.closed=1;for(const c of N.cl.values())try{c.send({y:'bye',why:'This race room has closed after 1 hour. Type /smileyrace in the Telegram group for a new one.'})}catch(e){}N.st='err';N.msg='This race room has closed after 1 hour.';netUI()}}
+  else if(N.st==='race'&&RACE&&P&&N.hc&&!P.hidden)try{N.hc.send({y:'pos',r:N.rid,x:Math.round(P.x),yy:Math.round(P.y),f:P.face||1})}catch(e){}},100);
+function startRace(st){const N=NET;if(!N)return;$('mm').hidden=true;$('pz').hidden=true;$('wr').hidden=true;$('pick').hidden=true;$('gw').hidden=true;ov.hidden=true;
+  if(raceDiff==null)raceDiff=DIFF;DIFF=1;RACE=true;RUSH=PRACTICE=DAILY=BONUS=false;NGP=0;if(auto)setAuto(false);
+  mode='story';lives=99;coins=0;burned=0;resetRun();pendingLv=0;loadLevel(st);raceCD=200;raceFrz=0;raceT0=0;
+  bannerTxt=`Smiley Race · World ${stageLbl(st)}: ${WORLDS[Math.floor((st-1)/2)].name}`;banner=60;hud()}
+function raceTick(){if(raceCD>0){raceCD--;if(raceCD<180&&raceCD%60===59){banner=50;bannerTxt=String(Math.ceil(raceCD/60));beep(440,.12,'square',.06)}if(raceCD===0){raceT0=performance.now();banner=45;bannerTxt='GO!';beep(880,.25,'square',.07)}}
+  else if(raceFrz>0)raceFrz--;if(tick%6===0)hud()}
+function raceRank(){if(!NET||!P)return[1,1];let r=1,n=1;for(const[k,q]of Object.entries(NET.pl)){if(k===NET.me||q.late)continue;n++;if(q.fin!=null||(q.on&&q.x>P.x))r++}return[r,n]}
+function raceDie(){let tx=Math.max(3,Math.floor(P.x/T)-1);while(tx>3&&!(tile(tx,10)==='#'&&tile(tx-1,10)==='#'&&tile(tx-2,10)==='#'&&tile(tx-1,9)!=='^'))tx--;
+  P.x=(tx-2)*T+3;P.y=6*T;P.vx=0;P.vy=0;P.roll=0;P.loop=null;P.loopOut=0;P.lnc=0;P.inv=100;P.hp=hpMax();P.dead=false;hpHud();raceFrz=40;spark(P.x+13,P.y+13,'#ffd23f',16);say(P.x+13,P.y-14,'RESPAWN','#ffd23f');beep(300,.1,'triangle',.05)}
+function raceFinish(){if(state!=='play')return;const t=raceT0?performance.now()-raceT0:0;state='done';P.hidden=true;rocket.fly=true;stopSong();[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle',.06),i*120));
+  const N=NET;if(!N)return;if(N.host)hostFin(N,N.me,t);else netSend(N,{y:'fin',r:N.rid,t:Math.round(t)});N.myT=t;setTimeout(()=>{if(RACE&&NET===N&&N.st==='race')raceList()},1200)}
+function raceList(){const N=NET;if(!N||state==='play')return;mmOpen('Smiley Race',[],body=>{$('mmN').textContent='Room '+N.code;
+  $('mmInfo').textContent=`You finished in ${fmtR(N.myT)}! Waiting for the other players (the race ends 60 s after the first finish).`;
+  const ul=document.createElement('ol');ul.className='rlist';for(const q of Object.values(N.pl).filter(q=>!q.late).sort((a,b)=>(a.fin==null?1e12:a.fin)-(b.fin==null?1e12:b.fin))){const li=document.createElement('li');li.style.color=NCOL[q.c%8];li.textContent=q.n+' · '+(q.fin!=null?fmtR(q.fin):'racing…');ul.append(li)}body.append(ul);
+  const b=document.createElement('button');b.type='button';b.className='btn alt';b.textContent='Leave room';b.addEventListener('click',()=>{netLeave();$('mm').hidden=true;showTitle()});body.append(b)})}
+function raceEndLocal(){if(RACE&&state==='play'){state='done';stopSong()}netUI()}
+function raceAbort(){RACE=false;raceCD=0;if(raceDiff!=null){DIFF=raceDiff;raceDiff=null}if(state==='play'||state==='done'||state==='dead'||state==='paused'){state='menu';$('pz').hidden=true}}
+function drawGhosts(){const N=NET;if(!N||N.st!=='race')return;ctx.textAlign='center';ctx.textBaseline='bottom';
+  for(const[k,q]of Object.entries(N.pl)){if(k===N.me||!q.on||q.fin!=null)continue;q.dx=q.dx==null?q.x:q.dx+(q.x-q.dx)*.35;q.dy=q.dy==null?q.yy:q.dy+(q.yy-q.dy)*.35;
+    ctx.globalAlpha=.5;drawSmiley({x:q.dx,y:q.dy,w:P.w,h:P.h,face:q.f,on:true,vx:0,vy:0,ghost:1});ctx.globalAlpha=1;
+    ctx.font='bold 11px system-ui,sans-serif';ctx.fillStyle='#0b1442cc';const w=ctx.measureText(q.n).width+8;rr(q.dx+13-w/2,q.dy-22,w,14,5);ctx.fill();ctx.fillStyle=NCOL[q.c%8];ctx.fillText(q.n,q.dx+13,q.dy-9)}}
+function netUI(){const N=NET;if(!N){openNet();return}if(RACE&&state==='play')return;if(RACE&&N.st==='race'){raceList();return}ov.hidden=false;
+  mmOpen('Online race',[],body=>{$('mmN').textContent=N.code?'Room '+N.code:'';
+    const left=Math.max(0,Math.round((N.exp-Date.now())/60000));
+    const info=t=>{$('mmInfo').textContent=t};const add=(l,f,alt)=>{const b=document.createElement('button');b.type='button';b.className=alt?'btn sm alt':'btn sm';b.textContent=l;b.addEventListener('click',f);btns.append(b);return b};
+    const btns=document.createElement('div');btns.className='ovBtns';
+    if(N.st==='conn'||N.st==='err'){info(N.msg||'');if(N.st==='err'){add('Back',()=>{netLeave();openNet()});add('Try again',()=>netStart(N.code,N.exp),1)}else add('Cancel',()=>{netLeave();openNet()},1);body.append(btns);return}
+    if(N.st==='res'&&N.res){const h=document.createElement('h3');h.textContent='Race results';body.append(h);const ol=document.createElement('ol');ol.className='rlist';N.res.forEach((r,i)=>{const li=document.createElement('li');li.style.color=NCOL[r.c%8];li.textContent=(i<3&&r.t!=null?['🥇','🥈','🥉'][i]+' ':'')+r.n+' · '+fmtR(r.t);ol.append(li)});body.append(ol);
+      if(N.res[0]&&N.res[0].i===N.me&&N.res[0].t!=null&&N.res.length>1)trophy('race')}
+    info(`${Object.keys(N.pl).length}/8 players · room open for ${left} more min. Share the code or the link: everyone on the same code races on the same level, live.${N.host?' You host this room: pick a course and start when everyone is in.':' The host starts the race.'}${N.st==='wait'?'\nA race is running: you will join the next one.':''}`);
+    const ul=document.createElement('ul');ul.className='rlist';for(const[k,q]of Object.entries(N.pl)){const li=document.createElement('li');li.style.color=NCOL[q.c%8];li.textContent=q.n+(q.host?' (host)':'')+(k===N.me?' (you)':'');ul.append(li)}body.append(ul);
+    const nk=document.createElement('label');nk.className='nkrow';nk.textContent='Your name ';const inp=document.createElement('input');inp.maxLength=12;inp.value=nickOf();inp.autocomplete='off';inp.addEventListener('change',()=>{META.set.nick=cleanNick(inp.value);inp.value=META.set.nick;saveMeta();if(N.host){if(N.pl[N.me])N.pl[N.me].n=META.set.nick;netSend(N,lobMsg(N))}else netSend(N,{y:'nick',n:META.set.nick});netUI()});nk.append(inp);body.append(nk);
+    if(N.host){const cs=document.createElement('div');cs.className='ovBtns';const opt=(v,l)=>{const b=document.createElement('button');b.type='button';b.className=N.course===v?'btn sm':'btn sm alt';b.textContent=l;b.setAttribute('aria-pressed',N.course===v);b.addEventListener('click',()=>{N.course=v;netSend(N,lobMsg(N));netUI()});cs.append(b)};
+      opt(0,'Random course');for(const st of RACEST)opt(st,'World '+stageLbl(st));body.append(cs);add(N.res?'Next race!':'Start the race!',hostStart)}
+    else{const p=document.createElement('p');p.className='psub';p.textContent='Course: '+(N.course?'World '+stageLbl(N.course)+' · '+WORLDS[Math.floor((N.course-1)/2)].name:'random');body.append(p)}
+    add('Copy invite link',()=>{const l=roomLink(N);try{navigator.clipboard.writeText(l).then(()=>info('Link copied: '+l),()=>info(l))}catch(e){info(l)}},1);
+    add('Share on Telegram',()=>{window.open('https://t.me/share/url?url='+encodeURIComponent(roomLink(N))+'&text='+encodeURIComponent('Race me in Lunc Fun Smiley Run! Room '+N.code),'_blank','noopener')},1);
+    add('Leave room',()=>{netLeave();openNet()},1);body.append(btns)})}
+function openNet(){if(NET)return netUI();ov.hidden=false;mmOpen('Online race',[],body=>{
+  $('mmInfo').textContent='Race up to 7 friends live on the same level: first to the rocket wins. Everyone plays with the same Normal-difficulty smiley (no skills, no gear), falls only cost time, and auto mode is off. In the Telegram group, type /smileyrace to open a room for 1 hour. Players connect device to device: nothing is stored, see Legal & privacy.';
+  const nk=document.createElement('label');nk.className='nkrow';nk.textContent='Your name ';const inp=document.createElement('input');inp.maxLength=12;inp.value=nickOf();inp.autocomplete='off';inp.addEventListener('change',()=>{META.set.nick=cleanNick(inp.value);inp.value=META.set.nick;saveMeta()});nk.append(inp);body.append(nk);
+  const b1=document.createElement('div');b1.className='ovBtns';const cr=document.createElement('button');cr.type='button';cr.className='btn';cr.textContent='Create a room';cr.addEventListener('click',()=>{META.set.nick=cleanNick(inp.value);saveMeta();netStart(newCode(),0)});b1.append(cr);body.append(b1);
+  const jr=document.createElement('label');jr.className='nkrow';jr.textContent='Room code ';const ci=document.createElement('input');ci.maxLength=5;ci.placeholder='ABCDE';ci.autocomplete='off';ci.style.textTransform='uppercase';jr.append(ci);body.append(jr);
+  const b2=document.createElement('div');b2.className='ovBtns';const jb=document.createElement('button');jb.type='button';jb.className='btn alt';jb.textContent='Join';jb.addEventListener('click',()=>{const c=ci.value.trim().toUpperCase();if(!/^[A-Z0-9]{5}$/.test(c)){$('mmInfo').textContent='A room code has 5 letters or digits.';return}META.set.nick=cleanNick(inp.value);saveMeta();netStart(c,0)});b2.append(jb);body.append(b2)})}
 function startStory(di){RUSH=PRACTICE=false;NGP=0;clearSave();if(META.char!=='classic')trophy('char');DIFF=di;try{localStorage.setItem('luncfun-diff',di)}catch(e){}mode='story';lives=DF().lives;coins=0;burned=0;autoUsed=auto;resetRun();loadLevel(1);starterPick()}
 function newGame(){
   show('Choose your difficulty',DIFS.map(d=>d.name+': '+d.desc).join('\n'),DIFS.map((d,i)=>[d.name+(i===DIFF?' ✓':''),()=>startStory(i)]).concat([['Back',showTitle]]),false);
@@ -1327,7 +1435,7 @@ function frame(S,inp,t,ev){
 
 // ---------- game flow
 function die(){
-  if(state!=='play')return;
+  if(state!=='play')return;if(RACE){raceDie();return}
   state='dead';stopSong();P.dead=true;P.vy=-9;lives--;beep(220,.15,'sawtooth');setTimeout(()=>beep(110,.35,'sawtooth'),140);hud();
   setTimeout(()=>{
     const bk=lives<=0||mode==='endless'?bankRun():0;const cx=CHAL.length?`\nChallenges ${CHAL.filter(c=>c.done).length}/3.`:'';const bx=bk?` +${fmt(bk)} LUNC to your shop wallet.`:'';
@@ -1343,7 +1451,7 @@ function die(){
     else{clearSave();saveBest();lastTitle='Game over in '+WORLDS[curW].name;show('Game over',`You collected ${fmt(coins)} LUNC and burned ${burned} enemies. The bears won this time.${bx}${cx}`,[['Play again',newGame],['Endless run',startEndless],['My poster',()=>{ov.hidden=false;showPoster(lastTitle)}],['Dex',()=>{ov.hidden=false;openDex()}]],true);showPoster(lastTitle)}
   },1000);
 }
-function finishLevel(){if(BONUS){endBonus(true);return}if(lvlN>=STAGES&&!PRACTICE&&!RUSH)clearSave();
+function finishLevel(){if(RACE){raceFinish();return}if(BONUS){endBonus(true);return}if(lvlN>=STAGES&&!PRACTICE&&!RUSH)clearSave();
   for(const d of drops)gainGear(d.g);drops=[];
   state='done';stopSong();P.hidden=true;rocket.fly=true;[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.15,'triangle',.06),i*120));
   setTimeout(()=>{
@@ -1795,7 +1903,7 @@ function aiInput(){
   }
   return ai.plan(ai.f++,P);
 }
-function setAuto(on){
+function setAuto(on){if(on&&RACE){banner=90;bannerTxt='Auto mode is off during online races.';return}
   auto=on;ai.plan=null;ai.seek=null;ai.bestT=tick;keys.l=keys.r=keys.j=0;
   if(auto&&state==='play')autoUsed=true;
   const b=$('autoBtn');b.setAttribute('aria-pressed',auto);b.textContent=auto?'Auto: ON':'Auto';
@@ -1822,7 +1930,7 @@ function step(){
       if(pickT>=150)choose(pickI)}
     return}
   if(state==='play'){
-    const inp=auto?Object.assign({},aiInput(),{sk:aiSkill()}):{l:keys.l,r:keys.r,j:keys.j,sk:P.skq,jp:P.jpq};P.skq=false;P.jpq=0;
+    const inp=auto?Object.assign({},aiInput(),{sk:aiSkill()}):{l:keys.l,r:keys.r,j:keys.j,sk:P.skq,jp:P.jpq};P.skq=false;P.jpq=0;if(RACE&&(raceCD>0||raceFrz>0)){inp.l=inp.r=inp.j=0;inp.jp=0;inp.sk=false}
     if(SK.heart&&tick%120===0)heal(SK.heart);if(P.on)P.combo=0;
     if(P.pose&&(--P.poseT<=0||Math.abs(P.vx)>1.2||!P.on))P.pose=null;
     if(poseCd>0)poseCd--;
@@ -1865,13 +1973,14 @@ function step(){
       else if(k==='bolt'){const x2=e[1],y2=e[2];let x=P.x+13,y=P.y+6;for(let i=1;i<=10;i++){const nx=P.x+13+(x2-P.x-13)*i/10+(i<10?(Math.random()-.5)*18:0),ny=P.y+6+(y2-P.y-6)*i/10+(i<10?(Math.random()-.5)*18:0);for(let q=0;q<3;q++)parts.push({x:x+(nx-x)*q/3,y:y+(ny-y)*q/3,vx:0,vy:0,life:14,c:'#bfe6ff',ng:1});x=nx;y=ny}spark(x2,y2,'#bfe6ff',10);beep(1200,.06,'sawtooth',.04)}
       else if(k==='blink'){spark(e[1]+13,e[2]+13,'#b77cf0',16);spark(P.x+13,P.y+13,'#b77cf0',16)}
       else if(k==='skill'){const A=e[1];skHud();RS.skill++;if(A==='heal'){hpHud();say(P.x+13,P.y-14,'HEAL!','#4fd66a');spark(P.x+13,P.y+13,'#4fd66a',20)}if(A==='freeze'){shake=4;beep(1500,.3,'sine',.05)}if(A==='meteor')beep(90,.4,'sawtooth',.05);if(A==='wave'){shake=8;for(let i=0;i<24;i++)parts.push({x:P.x+13,y:P.y+20,vx:Math.cos(i/24*6.28)*5,vy:Math.sin(i/24*6.28)*2.5,life:24,c:'#5fd4ff',ng:1})}beep(A==='dash'?700:A==='wave'?120:500,.15,'triangle',.06)}
-      else if(k==='die'){if(e[1]==='pit'){if(BONUS)bonusPit();else died=true}else if(!BONUS&&!(P.inv>0)&&!died){const d=dmgOf(e[1]);P.hp-=d;RS.bossHit=true;hpShow=150;hpHud();
+      else if(k==='die'){if(e[1]==='pit'){if(BONUS)bonusPit();else died=true}else if(!BONUS&&!(P.inv>0)&&!died){const d=dmgOf(e[1]);P.hp-=d;rumble(.45,.3,140);RS.bossHit=true;hpShow=150;hpHud();
           if(P.hp<=0){if(P.phx){P.phx=0;P.hp=Math.round(hpMax()/2);P.inv=150;P.vy=-9;hpHud();banner=90;bannerTxt='PHOENIX HEART!';spark(P.x+13,P.y+13,'#ff8a3d',40);spark(P.x+13,P.y+13,'#ffd23f',30);beep(523,.15,'triangle',.06);beep(784,.2,'triangle',.06)}else{P.hp=0;died=true}}else{const src=e[2];P.inv=90;P.vy=-7;P.on=false;P.vx=src?(P.x+13<src.x+(src.w||28)/2?-4:4):-P.face*3;shake=8;say(P.x+13,P.y-12,'-'+d+' HP','#ff5d8f');spark(P.x+13,P.y+13,'#ff5d8f',12);beep(300,.2,'square',.05);if(P.hp<=hpMax()*.25)beep(200,.25,'square',.04)}}}
     }
     collect();
-    if(died)die();
+    if(died){rumble(1,.8,420);die()}
     if(state==='play'){
       if(BONUS){bonusT--;if(tick%10===0)hud();if(bonusT<=0)endBonus(false)}
+      if(RACE)raceTick();
       if(tick%10===0)for(const b of bears)if(b.mb&&!b.seen&&!b.dead&&Math.abs(b.x-P.x)<10*T){b.seen=1;banner=150;bannerTxt=`MINI-BOSS: ${b.nm}! Hit it ${b.hp} times.`;beep(110,.3,'sawtooth',.06)}
       if(mode==='endless')endlessTick();
       if(tick%15===0){powHud();skHud()}
@@ -2447,7 +2556,7 @@ function draw(t){
   if(state!=='menu'){if(P.dash>0){ctx.globalAlpha=.3;for(let i=1;i<4;i++){ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(P.x+13-P.face*i*10,P.y+13,12,0,7);ctx.fill()}ctx.globalAlpha=1}
     if(!(P.inv>0&&!P.dash&&tick%8<4)){const rl=P.roll>0||P.loop,gs=P.giant>0?1.5:1;
       if(rl&&!P.dead){ctx.globalAlpha=.25;for(let i=1;i<4;i++){ctx.fillStyle='#3fd1ff';ctx.beginPath();ctx.arc(P.x+13-(P.loop?0:P.face*i*9),P.y+13,12*gs,0,7);ctx.fill()}ctx.globalAlpha=1}
-      if(ally)drawRotti(ally);
+      if(ally)drawRotti(ally);if(RACE&&NET)drawGhosts();
       if(rl||gs>1){ctx.save();ctx.translate(P.x+13,P.y+P.h-(gs>1?0:13));if(gs>1)ctx.scale(gs,gs);if(rl)ctx.rotate(tick*.55*(P.face||1));ctx.translate(-(P.x+13),-(P.y+P.h-(gs>1?0:13)));drawSmiley(P);ctx.restore()}else drawSmiley(P)}
     if(hpShow>0&&!P.dead&&!P.hidden){hpShow--;const f=Math.max(0,P.hp/hpMax()),bx=P.x+13-18,by=P.y-16;ctx.globalAlpha=Math.min(1,hpShow/30);ctx.fillStyle='#0b1442cc';rr(bx-1,by-1,38,7,3);ctx.fill();ctx.fillStyle=f>.5?'#ff5d8f':f>.25?'#ff8a3d':'#ff3355';rr(bx,by,36*f,5,2);ctx.fill();ctx.globalAlpha=1}}
   ctx.textAlign='center';ctx.textBaseline='middle';
@@ -2489,8 +2598,42 @@ function draw(t){
 }
 
 let last=0,acc=0;const DT=1000/60;
+// ---------- Game controller: PS5 DualSense, PS4, Xbox or any standard gamepad (Gamepad API, nothing stored)
+let padPrev={},padOn=false,padRep=0,padLast=0,keyLast=0;
+const PADL=['legal','gate','mm','dex','poster','pz','wr','gw','pick','ov'];
+function padLayer(){for(const id of PADL){const e=$(id);if(e&&!e.hidden&&e.getClientRects().length)return e}return null}
+function padItems(L){return[...L.querySelectorAll('button,a[href],input,select')].filter(e=>!e.disabled&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden')}
+function padGo(k){document.body.classList.add('padf');const L=padLayer();if(!L)return;const it=padItems(L);if(!it.length)return;const c=document.activeElement;
+  if(!it.includes(c)){it[0].focus();it[0].scrollIntoView({block:'nearest'});return}
+  const dx=k==='l'?-1:k==='r'?1:0,dy=k==='u'?-1:k==='d'?1:0,a=c.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;let best=null,bs=1e9;
+  for(const e of it){if(e===c)continue;const b=e.getBoundingClientRect(),vx=b.left+b.width/2-ax,vy=b.top+b.height/2-ay,al=vx*dx+vy*dy;if(al<=4)continue;const sc=al+Math.abs(vx*dy-vy*dx)*2.5;if(sc<bs){bs=sc;best=e}}
+  if(!best&&dy)best=dy>0?it[0]:it[it.length-1];if(best){best.focus();best.scrollIntoView({block:'nearest'})}}
+addEventListener('pointerdown',()=>document.body.classList.remove('padf'),true);
+function padClick(){document.body.classList.add('padf');const L=padLayer();if(!L)return;const it=padItems(L),c=document.activeElement;if(it.includes(c))c.click();else if(it[0])it[0].focus()}
+function rumble(s=.6,w=.4,d=160){if(!padOn||!navigator.getGamepads)return;for(const g of navigator.getGamepads())if(g&&g.vibrationActuator&&g.vibrationActuator.playEffect)try{g.vibrationActuator.playEffect('dual-rumble',{duration:d,strongMagnitude:s,weakMagnitude:w})}catch(e){}}
+addEventListener('gamepadconnected',e=>{padOn=true;if(state==='play'){banner=120;bannerTxt='Controller connected: Cross jumps, Square/Triangle/Circle/R1 use skills, Options pauses.'}});
+addEventListener('keydown',e=>{if(!padOn||!padLayer()||!/^(Enter| |ArrowUp|ArrowDown|ArrowLeft|ArrowRight)$/.test(e.key))return;if(performance.now()-padLast<160){e.preventDefault();e.stopImmediatePropagation()}else keyLast=performance.now()},true);
+function pollPad(){if(!navigator.getGamepads)return;let g=null;try{for(const q of navigator.getGamepads())if(q&&q.connected){g=q;break}}catch(e){return}if(!g)return;padOn=true;
+  const B=i=>!!(g.buttons[i]&&g.buttons[i].pressed),ax=g.axes[0]||0,ay=g.axes[1]||0;
+  const c={l:B(14)||ax<-.45,r:B(15)||ax>.45,u:B(12)||ay<-.6,d:B(13)||ay>.6,x:B(0),o:B(1),sq:B(2),tr:B(3),l1:B(4),r1:B(5),cr:B(8),op:B(9),tp:B(17)};
+  const o=padPrev,dn=k=>c[k]&&!o[k];padPrev=c;const now=performance.now(),fresh=now-keyLast>160;
+  const L=padLayer();
+  if(L){
+    if(dn('x')&&fresh){padLast=now;padClick()}
+    if(dn('o')){if(state==='wardrobe')closeWardrobe();else if(state==='paused')resumeGame();else dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape'}))}
+    if(dn('op')&&state==='paused')resumeGame();
+    const d=['l','r','u','d'].find(k=>c[k]);
+    if(d&&fresh){if(!o[d]){padRep=20;padLast=now;padGo(d)}else if(--padRep<=0){padRep=7;padLast=now;padGo(d)}}
+    if(['l','r','x'].some(k=>o[k]&&!c[k])){keys.l=0;keys.r=0;keys.j=0}
+    return}
+  if(c.l!==!!o.l){if(c.l)press('l');else keys.l=0}
+  if(c.r!==!!o.r){if(c.r)press('r');else keys.r=0}
+  const j=c.x||c.u,oj=o.x||o.u;if(j!==!!oj){if(j)press('j');else keys.j=0}
+  if(state==='play'&&P){[['sq',0],['tr',1],['o',2],['r1',3]].forEach(([k,i])=>{if(dn(k))P.skq=actList()[i]||false});
+    if(dn('op'))pauseGame();if(dn('tp')||dn('l1'))openWardrobe()}
+  if(dn('cr'))setAuto(!auto)}
 function loop(t){
-  requestAnimationFrame(loop);
+  requestAnimationFrame(loop);pollPad();
   const dt=Math.min(100,t-(last||t));last=t;
   if(state!=='menu'){acc+=dt;let n=0;while(acc>=DT&&n<4){step();acc-=DT;n++}if(n===4)acc=0}else tick++;
   draw(t);
@@ -2498,8 +2641,10 @@ function loop(t){
 G=buildLevel(1);setWorld(0);
 setMusic(musicOn);resetRun();
 const TITLE_TXT=$('ovP').textContent,TITLE_BTNS=()=>{const d=loadSave(),b=[];if(d)b.push([`Continue · World ${stageLbl(d.lvl)} (${DIFS[d.diff].name})`,continueRun]);
-  b.push(['Play story',newGame],['Endless run',startEndless],[`Daily challenge${dayBest()?' · best '+dayBest()+' m':''}`,startDaily],[`Boss Rush${META.rushBest?' · '+fmtT(META.rushBest):''}`,startRush],...(META.secretU?[[`Secret world · ${DF().name}`,startSecret]]:[]),['Level select',()=>{ov.hidden=false;openLevels()}],[`Shop · ${fmt(META.bank)} LUNC`,()=>{ov.hidden=false;openShop()}],['Dex',()=>{ov.hidden=false;openDex()}],['Settings',()=>{ov.hidden=false;openSettings()}]);return b};
-function showTitle(){const lv=seasonNow();show('To the moon, smiley!',TITLE_TXT+(lv?`\n${SEASONS[lv].name} event is live: a limited pose and Rotti outfit are in the shop!`:''),TITLE_BTNS(),false);const n=document.createElement('small');n.className='ovNote';n.append('18+ fan game. In-game LUNC are points with no value: no rewards, no crypto. ');const b=document.createElement('button');b.type='button';b.textContent='Legal & privacy';b.addEventListener('click',openLegal);n.append(b);$('ovP').append(n)}
+  b.push(['Play story',newGame],['Endless run',startEndless],[`Daily challenge${dayBest()?' · best '+dayBest()+' m':''}`,startDaily],[`Boss Rush${META.rushBest?' · '+fmtT(META.rushBest):''}`,startRush],...(META.secretU?[[`Secret world · ${DF().name}`,startSecret]]:[]),['Online race',()=>{ov.hidden=false;openNet()}],['Level select',()=>{ov.hidden=false;openLevels()}],[`Shop · ${fmt(META.bank)} LUNC`,()=>{ov.hidden=false;openShop()}],['Dex',()=>{ov.hidden=false;openDex()}],['Settings',()=>{ov.hidden=false;openSettings()}]);return b};
+function showTitle(){if(NET||RACE){netLeave(true);RACE=false;if(raceDiff!=null){DIFF=raceDiff;raceDiff=null}}
+  if(!urlRoomDone){urlRoomDone=true;const R=roomFromURL();if(R){setTimeout(()=>{if(!$('gate').hidden){const w=setInterval(()=>{if($('gate').hidden){clearInterval(w);netStart(R.code,R.exp)}},300)}else netStart(R.code,R.exp)},0)}}
+  const lv=seasonNow();show('To the moon, smiley!',TITLE_TXT+(lv?`\n${SEASONS[lv].name} event is live: a limited pose and Rotti outfit are in the shop!`:''),TITLE_BTNS(),false);const n=document.createElement('small');n.className='ovNote';n.append('18+ fan game. In-game LUNC are points with no value: no rewards, no crypto. ');const b=document.createElement('button');b.type='button';b.textContent='Legal & privacy';b.addEventListener('click',openLegal);n.append(b);$('ovP').append(n)}
 function gateSync(){$('gtOk').disabled=!($('gtAge').checked&&$('gtTerms').checked)}
 $('gtAge').addEventListener('change',gateSync);$('gtTerms').addEventListener('change',gateSync);
 $('gtRead').addEventListener('click',e=>{e.preventDefault();openLegal()});

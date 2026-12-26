@@ -67,6 +67,7 @@ async function onUpdate(u) {
     if (cmd === '/play' || cmd === '/game') {
       await tg('sendGame', { chat_id: msg.chat.id, game_short_name: GAME });
     }
+    if (cmd === '/smileyrace' || cmd === '/srace') await openRace(msg.chat.id);
   }
   if (u.callback_query) {
     const cq = u.callback_query;
@@ -83,6 +84,29 @@ async function onUpdate(u) {
       cache_time: 300,
     });
   }
+}
+// ---- Smiley Race rooms: the bot only posts a link with a random code, valid 1 hour.
+// The game connects players device to device; nothing about rooms or players is stored here.
+const lastRace = new Map(); // chat id -> time of last room (memory only, 1 room per 30 s per chat)
+async function openRace(chatId) {
+  const now = Date.now();
+  if (now - (lastRace.get(chatId) || 0) < 30000) return;
+  lastRace.set(chatId, now);
+  setTimeout(() => { if (lastRace.get(chatId) === now) lastRace.delete(chatId); }, 30000).unref();
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (const b of crypto.randomBytes(5)) code += abc[b % abc.length];
+  const exp = Math.floor(now / 1000) + 3600;
+  const url = `${PUBLIC_URL}/?room=${code}-${exp.toString(36)}`;
+  const until = new Date(exp * 1000).toISOString().slice(11, 16);
+  const m = await tg('sendMessage', {
+    chat_id: chatId,
+    text: `🏁 Smiley Race room ${code} is open for 1 hour (until ${until} UTC).\nUp to 8 players race live on the same level: first to the rocket wins. The first player in hosts the room.\nPlayers connect device to device: nothing is stored. Just for fun, no prizes.`,
+    reply_markup: { inline_keyboard: [[{ text: '🏁 Join the race', url }]] },
+  });
+  setTimeout(() => {
+    tg('editMessageText', { chat_id: chatId, message_id: m.message_id, text: `🏁 Smiley Race room ${code} has closed. Type /smileyrace for a new one.` }).catch(() => {});
+  }, 3600 * 1000).unref();
 }
 const handle = u => onUpdate(u).catch(e => console.error('update error:', e.message));
 
