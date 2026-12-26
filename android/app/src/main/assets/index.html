@@ -1254,9 +1254,9 @@ function pStep(p,inp){
     if(L.a<=-1.5*Math.PI){p.loop=null;p.x=L.cx-p.w/2+4;p.y=L.cy+L.r-p.h/2;p.vx=9;p.vy=0;p.roll=Math.max(p.roll||0,60);p.loopOut=45}return false}
   if(p.giant>0)p.giant--;if(p.loopOut>0)p.loopOut--;
   const tb=(p.turbo>0?1.45:1)*(1+.1*(SK.speed||0)+(GX.speed||0)),a=(p.on?PHY.acc:PHY.air)*tb,mv=PHY.maxV*tb,jv=PHY.jv*(1+.05*(SK.jump||0)+(GX.jump||0));
-  if(inp.l&&!inp.r){p.vx-=a;p.face=-1}else if(inp.r&&!inp.l){p.vx+=a;p.face=1}else p.vx*=p.on?PHY.fric:.95;
+  if(inp.l&&!inp.r){p.vx-=a;p.face=-1}else if(inp.r&&!inp.l){p.vx+=a;p.face=1}else p.vx*=p.on?PHY.fric:p.lncV?.995:.95;
   if(p.slow>0){p.slow--;p.vx*=.86}
-  p.vx=Math.max(-mv,Math.min(mv,p.vx));
+  {if(p.on)p.lncV=0;const cap=p.lncV&&!p.on?Math.max(mv,p.lncV):mv;p.vx=Math.max(-cap,Math.min(cap,p.vx))}
   if(p.roll>0){p.roll--;const tv=p.face*8.5;p.vx+=(tv-p.vx)*.18}
   if(p.dash>0){p.dash--;p.vx=p.face*9;p.vy=Math.min(p.vy,0)}
   if(p.inv>0)p.inv--;for(const id of ACTS)if(p['cd_'+id]>0)p['cd_'+id]--;
@@ -1359,7 +1359,7 @@ function frame(S,inp,t,ev){
     if(p.y+p.h<d.y*T+T-(d.k==="launch"?40:14)||p.y>d.y*T+T)continue;
     if(d.k==='spring'&&p.vy>=0){p.vy=PHY.swim?-9:-15.5;p.lnc=40;p.on=false;p.y=Math.min(p.y,d.y*T+T-14-p.h);ev.push(['spring',px+16,d.y*T+T-8])}
     else if(d.k==='bump'&&(p.padCd||0)<t){p.roll=Math.max(p.roll||0,150);p.face=1;p.vx=Math.max(p.vx,7);p.padCd=t+20;ev.push(['bump',px+16,d.y*T+T-6])}
-    else if(d.k==='launch'&&(p.padCd||0)<t&&p.vy>=-2){p.vy=PHY.jv*1.05;p.lnc=40;p.on=false;p.vx=9;p.face=1;p.roll=Math.max(p.roll||0,90);p.padCd=t+20;ev.push(['spring',px+16,d.y*T+T-8])}
+    else if(d.k==='launch'&&(p.padCd||0)<t&&p.vy>=-2){p.vy=PHY.jv*1.05;p.lnc=40;p.lncV=9;p.on=false;p.vx=9;p.face=1;p.roll=Math.max(p.roll||0,90);p.padCd=t+20;ev.push(['spring',px+16,d.y*T+T-8])}
   }
   if(p.vy>=0)for(const m of S.movers){
     if(m.gone)continue;
