@@ -22,7 +22,7 @@ const API = `https://api.telegram.org/bot${TOKEN}/`;
 const SECRET = crypto.createHash('sha256').update('luncfun:' + TOKEN).digest();
 const HOOK_PATH = '/tg/' + crypto.createHash('sha256').update('hook:' + TOKEN).digest('hex').slice(0, 24);
 const HOOK_SECRET = crypto.createHash('sha256').update('hooksecret:' + TOKEN).digest('hex').slice(0, 48);
-const MAX_SCORE = 2000000;          // well above what the 6 levels can give
+const MAX_SCORE = 20000000;         // well above what 20 stages + bonus stages can give (about 2 million)
 const LINK_TTL = 6 * 3600 * 1000;   // a game link stays valid 6 hours
 const GAME_FILE = [path.join(__dirname, 'index.html'), path.join(__dirname, 'public', 'index.html')].find(f => fs.existsSync(f));
 if (!GAME_FILE) { console.error('index.html not found next to server.js'); process.exit(1); }
@@ -40,11 +40,11 @@ async function tg(method, params) {
 }
 
 // ---- signed game links: the page can only post scores for the player who opened it
+const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 const sign = d => crypto.createHmac('sha256', SECRET).update(d).digest('base64url');
 function verify(d, s) {
   if (typeof d !== 'string' || typeof s !== 'string' || d.length > 400) return null;
-  const e = sign(d);
-  if (s.length !== e.length || !crypto.timingSafeEqual(Buffer.from(s), Buffer.from(e))) return null;
+  if (!same(s, sign(d))) return null;
   try {
     const o = JSON.parse(Buffer.from(d, 'base64url').toString());
     return Date.now() - o.t < LINK_TTL ? o : null;
@@ -141,7 +141,9 @@ function readBody(req, limit = 4096) {
 }
 
 http.createServer(async (req, res) => {
-  const url = new URL(req.url, PUBLIC_URL);
+  let url;
+  try { url = new URL(req.url, PUBLIC_URL); } // a malformed address must never stop the server
+  catch { res.writeHead(400); return res.end('Bad request'); }
   try {
     if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/index.html')) {
       res.writeHead(200, {
@@ -149,12 +151,15 @@ http.createServer(async (req, res) => {
         'Cache-Control': 'no-cache',
         'X-Content-Type-Options': 'nosniff',
         'Referrer-Policy': 'no-referrer',
+        'Strict-Transport-Security': 'max-age=31536000',
+        'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
       });
       return res.end(GAME_HTML);
     }
 
     if (req.method === 'POST' && url.pathname === '/score') {
-      const body = JSON.parse(await readBody(req));
+      let body;
+      try { body = JSON.parse(await readBody(req)) || {}; } catch { return json(res, 400, { ok: false, error: 'Bad request' }); }
       const o = verify(body.d, body.s);
       if (!o) return json(res, 403, { ok: false, error: 'Invalid or expired game link' });
       const score = Math.floor(Number(body.score));
@@ -188,7 +193,7 @@ http.createServer(async (req, res) => {
     }
 
     if (req.method === 'POST' && MODE === 'webhook' && url.pathname === HOOK_PATH) {
-      if (req.headers['x-telegram-bot-api-secret-token'] !== HOOK_SECRET) { res.writeHead(403); return res.end(); }
+      if (!same(req.headers['x-telegram-bot-api-secret-token'] || '', HOOK_SECRET)) { res.writeHead(403); return res.end(); }
       const u = JSON.parse(await readBody(req, 1e6));
       res.writeHead(200); res.end();
       return handle(u);
@@ -215,3 +220,5 @@ http.createServer(async (req, res) => {
   } // MODE=none: this server only serves the game and scores (Cosmos-Bot handles /play)
   else console.log('MODE=none: not reading Telegram updates.');
 });
+
+process.on('unhandledRejection', e => console.error('unexpected error:', e && e.message));

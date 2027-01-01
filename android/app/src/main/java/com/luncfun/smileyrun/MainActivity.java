@@ -1,7 +1,11 @@
 package com.luncfun.smileyrun;
 
 import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.ContentValues;
+import android.content.Context;
+import android.content.Intent;
 import android.graphics.Color;
 import android.media.MediaScannerConnection;
 import android.net.Uri;
@@ -40,12 +44,23 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setDatabaseEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
-        s.setAllowFileAccess(true);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
         s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
         s.setTextZoom(100);
         web.setWebChromeClient(new WebChromeClient());
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            // Only the game itself runs inside the app: web links open in the browser or Telegram.
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                if (url.startsWith("file:///android_asset/")) return false;
+                if (url.startsWith("https://")) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); } catch (Exception ignored) { }
+                }
+                return true;
+            }
+        });
         web.addJavascriptInterface(new Bridge(), "AndroidBridge");
         setContentView(web);
         hideBars();
@@ -76,7 +91,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onPause() {
-        web.evaluateJavascript("try{if(typeof pauseGame==='function')pauseGame();if(typeof ac!=='undefined'&&ac&&ac.suspend)ac.suspend()}catch(e){}", null);
+        web.evaluateJavascript("window.LuncApp&&LuncApp.pause()", null);
         web.onPause();
         super.onPause();
     }
@@ -85,14 +100,14 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         web.onResume();
-        web.evaluateJavascript("try{if(typeof ac!=='undefined'&&ac&&ac.resume)ac.resume()}catch(e){}", null);
+        web.evaluateJavascript("window.LuncApp&&LuncApp.resume()", null);
     }
 
     @Override
     public void onBackPressed() {
-        // Back pauses the game; on the title screen it leaves the app.
-        web.evaluateJavascript("(function(){try{if(state==='play'){pauseGame();return 'paused'}if(state==='paused'){resumeGame();return 'paused'}}catch(e){}return 'exit'})()", value -> {
-            if (value != null && value.contains("exit")) MainActivity.super.onBackPressed();
+        // Back closes the open screen or pauses the game; on the title screen it leaves the app.
+        web.evaluateJavascript("!!(window.LuncApp&&LuncApp.back())", value -> {
+            if (!"true".equals(value)) finish();
         });
     }
 
@@ -104,8 +119,19 @@ public class MainActivity extends Activity {
 
     private class Bridge {
         @JavascriptInterface
+        public boolean copyText(String text) {
+            if (text == null || text.length() > 2000) return false;
+            runOnUiThread(() -> {
+                ClipboardManager c = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                if (c != null) c.setPrimaryClip(ClipData.newPlainText("Lunc Fun", text));
+            });
+            return true;
+        }
+
+        @JavascriptInterface
         public boolean saveImage(String base64, String name) {
             try {
+                if (name == null || !name.matches("[A-Za-z0-9 _.-]{1,80}") || name.startsWith(".")) return false;
                 byte[] data = Base64.decode(base64, Base64.DEFAULT);
                 if (Build.VERSION.SDK_INT >= 29) {
                     ContentValues v = new ContentValues();
